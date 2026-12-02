@@ -202,3 +202,9 @@
   .grid, .settings { width: 100%; }
   .sheet { bottom: calc(5.4rem + env(safe-area-inset-bottom)); }
 }
+
+/* In the phone sheet the sheet itself is the only scroller. The pane's inner scroll area has nothing
+   to scroll there, and its overscroll-behavior: contain would swallow the thumb gesture instead of
+   passing it up to the sheet. So flatten it. */
+.sheet .sheetPane, .sheet .paneScroll { overflow: visible; overscroll-behavior: auto; touch-action: auto; }
+.sheet .paneScroll { -webkit-mask-image: none; mask-image: none; }
