@@ -154,10 +154,10 @@
 /* grouped inset list (Settings-style) */
 .group { border-radius: var(--r-inner); background: rgba(255,255,255,0.08); box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.18); overflow: hidden; }
 .groupLabel { font-size: var(--t-footnote); color: var(--label-2); padding: 0 1rem 0.4rem; text-transform: none; }
-.row { display: flex; align-items: center; gap: 0.9rem; min-height: 2.9rem; padding: 0.55rem 1rem; font-size: var(--t-sub); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; min-height: 2.9rem; padding: 0.55rem 1rem; font-size: var(--t-sub); }
 .row + .row { box-shadow: inset 0 0.5px 0 var(--separator); }
-.rowLabel { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.row > :not(.rowLabel) { flex: none; }
+.rowLabel { flex: 1 1 8rem; min-width: 0; overflow-wrap: break-word; }
+.row > :not(.rowLabel) { flex: 0 1 auto; max-width: 100%; margin-left: auto; }
 .rowLabel small { display: block; font-size: var(--t-caption); color: var(--label-2); margin-top: 0.1rem; }
 
 /* scroll containers: no visible scrollbar, soft fade at the edges instead */
@@ -246,3 +246,10 @@
 :global(html[data-glass="opaque"]) .primary { background: var(--tint); }
 /* switching style cross-fades instead of snapping */
 .glass, .regular { transition: background 0.5s var(--spring-soft), box-shadow 0.5s var(--spring-soft), backdrop-filter 0.5s var(--spring-soft), transform 0.4s var(--spring-bounce); }
+
+/* phones: a row with a segmented control stacks (label on top, control full width) so labels never crush */
+@media (max-width: 560px) {
+  .row:has(> .segmented) { flex-direction: column; align-items: stretch; }
+  .row:has(> .segmented) > .segmented { width: 100%; min-width: 0; margin-left: 0; }
+  .row:has(> .segmented) > .rowLabel { flex: none; }
+}
