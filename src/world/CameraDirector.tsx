@@ -78,9 +78,9 @@ export default function CameraDirector() {
     } else {
       goal.current.pos.copy(hubGoal.current.pos);
       goal.current.target.copy(hubGoal.current.target);
-      if (s.compact && !hubGoal.current.user) goal.current.pos.sub(HUB.target).multiplyScalar(1.35).add(HUB.target);
+      if (s.compact && !hubGoal.current.user) goal.current.pos.sub(HUB.target).multiplyScalar(1.3).add(HUB.target); // stays under maxDistance or controls never unlock
     }
-    const settling = camera.position.distanceTo(goal.current.pos) > 0.6;
+    const settling = camera.position.distanceTo(goal.current.pos) > 1.2;
     if (ctl) {
       if (settling && !driving.current) {
         camera.position.lerp(goal.current.pos, k);
@@ -115,7 +115,7 @@ export default function CameraDirector() {
       enableDamping
       dampingFactor={0.08}
       minDistance={30}
-      maxDistance={170}
+      maxDistance={190}
       minPolarAngle={0.35}
       maxPolarAngle={1.22}
       onStart={() => { if (controls.current && island.get().phase === "hub") driving.current = true; }}

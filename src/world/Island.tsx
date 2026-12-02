@@ -59,7 +59,7 @@ export default function Island() {
   const interactive = phase === "hub" || phase === "focus";
 
   const onMove = (e: ThreeEvent<PointerEvent>) => {
-    if (!interactive) return;
+    if (!interactive || e.pointerType !== "mouse") return;
     e.stopPropagation();
     const lm = landmarkOf(e.object);
     const slug = lm && HOVERABLE(lm.userData.project) ? (lm.userData.project as string) : null;
@@ -68,8 +68,27 @@ export default function Island() {
     if (island.get().hovered !== slug) island.set({ hovered: slug });
   };
   const onOut = () => { document.body.style.cursor = ""; if (island.get().hovered) island.set({ hovered: null }); };
+  // touch: remember where a press started; a short, still press is a tap
+  const press = useRef<{ x: number; y: number; t: number } | null>(null);
+  const lastTap = useRef(0);
+  const onDown = (e: ThreeEvent<PointerEvent>) => {
+    if (e.pointerType !== "mouse") press.current = { x: e.clientX, y: e.clientY, t: e.nativeEvent.timeStamp };
+  };
+  const onUp = (e: ThreeEvent<PointerEvent>) => {
+    if (e.pointerType === "mouse") return;
+    const p = press.current; press.current = null;
+    if (island.get().hovered) island.set({ hovered: null });
+    if (!p || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 12 || e.nativeEvent.timeStamp - p.t > 450) return;
+    lastTap.current = e.nativeEvent.timeStamp;
+    activate(e);
+  };
   const onClick = (e: ThreeEvent<MouseEvent>) => {
-    if (!interactive || e.delta > 6) return; // ignore drags
+    if (e.nativeEvent.timeStamp - lastTap.current < 700) return; // already handled as a touch tap
+    if (e.delta > 6) return; // ignore drags
+    activate(e);
+  };
+  const activate = (e: ThreeEvent<MouseEvent | PointerEvent>) => {
+    if (!interactive) return;
     e.stopPropagation();
     const now = performance.now() / 1000;
     const prop = reactorOf(e.object);
@@ -92,7 +111,7 @@ export default function Island() {
   const onDouble = (e: ThreeEvent<MouseEvent>) => {
     if (!interactive) return;
     const lm = landmarkOf(e.object);
-    if (lm?.userData.project === "boat") { e.stopPropagation(); island.set({ phase: "drive", focus: null, overlay: null, hovered: null }); }
+    if (lm?.userData.project === "boat" && !island.get().compact) { e.stopPropagation(); island.set({ phase: "drive", focus: null, overlay: null, hovered: null }); }
   };
 
   // live world
@@ -162,7 +181,7 @@ export default function Island() {
 
   return (
     <group>
-      <primitive object={scene} onPointerMove={onMove} onPointerOut={onOut} onClick={onClick} onDoubleClick={onDouble} />
+      <primitive object={scene} onPointerMove={onMove} onPointerOut={onOut} onPointerDown={onDown} onPointerUp={onUp} onClick={onClick} onDoubleClick={onDouble} />
       {anchor && island.get().focus !== hovered && (
         <Html position={[anchor.top.x, anchor.top.y + 1.5, anchor.top.z]} zIndexRange={[30, 10]} style={{ pointerEvents: "none" }}>
           <Tooltip slug={hovered!} />
