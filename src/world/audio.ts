@@ -1,5 +1,5 @@
 // Procedural sound: ocean ambience + small click sounds, made with WebAudio.
-// No audio files to download. Silent until the visitor turns sound on.
+// No audio files to download. Sound is on by default; browsers keep it silent until the first tap or key press.
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let ambienceBus: GainNode | null = null;
@@ -23,6 +23,16 @@ function ensure() {
   lfo.connect(lfoGain).connect(swell.gain);
   src.connect(lp).connect(swell).connect(ambienceBus);
   src.start(); lfo.start();
+  // autoplay rules: a context made before any gesture starts suspended, so resume on the first interaction
+  if (ctx.state === "suspended") {
+    const unlock = () => {
+      void ctx?.resume().then(() => {
+        if (ctx?.state !== "running") return;
+        for (const ev of ["pointerdown", "keydown", "touchend"]) window.removeEventListener(ev, unlock, true);
+      });
+    };
+    for (const ev of ["pointerdown", "keydown", "touchend"]) window.addEventListener(ev, unlock, true);
+  }
   return ctx;
 }
 

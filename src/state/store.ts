@@ -32,8 +32,8 @@ export type Settings = {
 };
 
 export const defaultSettings: Settings = {
-  quality: "high", dof: true, dofStrength: 0.5, bloom: true,
-  volume: 0.6, ambience: true, effects: true, timeOfDay: "day", motion: "full",
+  quality: "high", dof: true, dofStrength: 0, bloom: true,
+  volume: 0.6, ambience: true, effects: true, timeOfDay: "live", motion: "full",
   glass: "liquid", theme: "seaglass",
 };
 
@@ -56,7 +56,7 @@ export type Toast = { id: number; title: string; body?: string; kind?: "discover
 
 const initial: IslandState = {
   phase: "loading", focus: null, hovered: null, overlay: null,
-  sound: false, progress: 0, compact: false, reducedMotion: false,
+  sound: true, progress: 0, compact: false, reducedMotion: false,
   settings: defaultSettings, boatSpeed: 0, visited: [], toasts: [],
 };
 const VKEY = "island.visited.v1";
@@ -64,7 +64,7 @@ let toastId = 0;
 
 let state = initial;
 const subs = new Set<() => void>();
-const KEY = "island.settings.v1";
+const KEY = "island.settings.v2"; // bump when defaults change so old saved settings reset
 
 export const island = {
   get: () => state,
