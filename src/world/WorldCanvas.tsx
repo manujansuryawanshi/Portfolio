@@ -1,0 +1,93 @@
+"use client";
+// The 3D canvas: lights, atmosphere, water, island, camera, post effects and WebXR.
+// Graphics quality, depth of field and glow follow the visitor's settings.
+import { Canvas } from "@react-three/fiber";
+import { useProgress } from "@react-three/drei";
+import { EffectComposer, Bloom, TiltShift2, Vignette } from "@react-three/postprocessing";
+import { XR, XROrigin, type createXRStore } from "@react-three/xr";
+import { Suspense, useEffect, useRef } from "react";
+import * as THREE from "three";
+import { island, useIsland, resolveTimeOfDay } from "@/state/store";
+import Island from "./Island";
+import Water from "./Water";
+import CameraDirector from "./CameraDirector";
+import WorldPane from "./WorldPane";
+import VRPanel from "./VRPanel";
+import Atmosphere from "./Atmosphere";
+import BoatDriver from "./BoatDriver";
+
+const QUALITY = {
+  low: { dpr: [1, 1] as [number, number], shadows: false, shadowMap: 1024, post: false, water: 70 },
+  medium: { dpr: [1, 1.35] as [number, number], shadows: true, shadowMap: 1024, post: true, water: 110 },
+  high: { dpr: [1, 1.75] as [number, number], shadows: true, shadowMap: 2048, post: true, water: 140 },
+};
+
+function LoadWatcher() {
+  const { progress, active } = useProgress();
+  useEffect(() => {
+    island.set({ progress: progress / 100 });
+    if (!active && progress >= 100 && island.get().phase === "loading") island.set({ phase: "intro" });
+  }, [progress, active]);
+  return null;
+}
+
+function Post() {
+  const st = useIsland((s) => s.settings);
+  const compact = useIsland((s) => s.compact);
+  const q = QUALITY[st.quality];
+  if (!q.post) return null;
+  const blur = 0.04 + st.dofStrength * 0.26;
+  const night = resolveTimeOfDay(st.timeOfDay) === "night" ? 1 : 0;
+  return (
+    <EffectComposer multisampling={0}>
+      {st.bloom ? <Bloom mipmapBlur intensity={0.55 + night * 0.7} luminanceThreshold={0.9 - night * 0.3} luminanceSmoothing={0.1} /> : <></>}
+      {st.dof && !compact ? <TiltShift2 blur={blur} /> : <></>}
+      <Vignette offset={0.35} darkness={0.35} />
+    </EffectComposer>
+  );
+}
+
+export default function WorldCanvas({ xrStore }: { xrStore: ReturnType<typeof createXRStore> }) {
+  const reduced = useIsland((s) => s.reducedMotion);
+  const quality = useIsland((s) => s.settings.quality);
+  const compact = useIsland((s) => s.compact);
+  const q = QUALITY[compact && quality === "high" ? "medium" : quality];
+  const hemi = useRef<THREE.HemisphereLight>(null);
+  const sun = useRef<THREE.DirectionalLight>(null);
+  return (
+    <Canvas
+      shadows={q.shadows}
+      dpr={q.dpr}
+      camera={{ fov: 32, near: 0.5, far: 900, position: [40, 10, 190] }}
+      gl={{ antialias: true, powerPreference: "high-performance" }}
+      onCreated={({ gl }) => { gl.toneMapping = THREE.AgXToneMapping; gl.toneMappingExposure = 1.15; }}
+      style={{ position: "fixed", inset: 0, touchAction: "none" }}
+      aria-hidden
+    >
+      <XR store={xrStore}>
+        <color attach="background" args={["#a8dfe4"]} />
+        <fog attach="fog" args={["#a8dfe4", 150, 420]} />
+        <hemisphereLight ref={hemi} args={["#cdeeff", "#d9b48a", 0.95]} />
+        <directionalLight
+          ref={sun} key={q.shadowMap}
+          position={[70, 95, 45]} intensity={3.1} color="#ffe2bd" castShadow={q.shadows}
+          shadow-mapSize={[q.shadowMap, q.shadowMap]} shadow-bias={-0.0004} shadow-normalBias={0.04}
+          shadow-camera-left={-70} shadow-camera-right={70} shadow-camera-top={70} shadow-camera-bottom={-70} shadow-camera-far={300}
+        />
+        <Atmosphere hemi={hemi} sun={sun} />
+        <Water calm={reduced} segments={q.water} key={q.water} />
+        <Suspense fallback={null}>
+          <Island />
+          <WorldPane />
+          <VRPanel />
+        </Suspense>
+        <LoadWatcher />
+        <CameraDirector />
+        <BoatDriver />
+        {/* VR visitors stand on the plaza in the middle of the island */}
+        <XROrigin position={[0, 5.45, 6]} />
+        <Post />
+      </XR>
+    </Canvas>
+  );
+}

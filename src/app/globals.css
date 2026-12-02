@@ -1,49 +1,54 @@
+/* Page-level base. Component look lives in src/ui (tokens + glass). */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* legacy names used by the case-study and list pages, mapped onto the island palette */
+  --night: #0f5b6c;
+  --night-2: #167487;
+  --amber: var(--lantern);
+  --cyan: var(--sand);
+  --parchment: #ffffff;
+  --dim: rgba(255, 255, 255, 0.8);
+  --hit: #ff6a5c;
+  --line: var(--glass-border-soft);
+  --panel: rgba(255, 255, 255, 0.14);
+  --font-mono: var(--font-body);
+  --step--1: 0.875rem; --step-0: 1rem; --step-1: 1.25rem; --step-2: 1.6rem; --step-3: 2.4rem; --step-4: 3.6rem; --step-5: 5.2rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
 html {
-  height: 100%;
+  color: var(--white);
+  background: linear-gradient(180deg, #8fd6dc 0%, #2ec4c9 35%, #0e6e8c 100%) fixed;
 }
 
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
+body { font-family: var(--font-body); font-size: var(--t-md); line-height: 1.55; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.05; letter-spacing: -0.01em; }
+
+a { color: inherit; }
+img, video { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--lantern); outline-offset: 3px; }
+
+.mono { font-family: var(--font-body); font-size: 0.82rem; font-weight: 600; letter-spacing: 0.01em; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* corner brackets from v1 become a soft glass rim on the content pages */
+.bracket { position: relative; border-radius: 22px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+/* page scrollbar: thin and translucent instead of the default white bar */
+html { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.28) transparent; scroll-behavior: smooth; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.24); border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, 0.4); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
-}
+/* soften the morph between a project card and its case-study hero */
+::view-transition-group(.morph) { animation-duration: 520ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+::view-transition-image-pair(.morph) { animation-name: via-blur; }
+@keyframes via-blur { 35% { filter: blur(6px); } }

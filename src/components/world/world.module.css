@@ -1,0 +1,22 @@
+.canvas { position: fixed !important; inset: 0; touch-action: none; }
+
+.labelWrap { pointer-events: none; transition: opacity 0.25s; }
+.labelHidden { opacity: 0; visibility: hidden; }
+.labelHidden .label { pointer-events: none; }
+
+.label {
+  pointer-events: auto;
+  white-space: nowrap;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  padding: 0.2rem 0.6rem;
+  color: var(--parchment);
+  background: rgba(10, 14, 35, 0.6);
+  border-left: 2px solid var(--accent);
+  transition: background 0.2s, color 0.2s;
+}
+.label span { color: var(--accent); margin-right: 0.3rem; }
+.labelHot { background: var(--accent); color: var(--night); }
+.labelHot span { color: var(--night); }

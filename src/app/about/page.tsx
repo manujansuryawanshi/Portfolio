@@ -1,0 +1,146 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { pilot, projects } from "@/data/projects";
+import { GlassLink, GlassChip } from "@/ui/Glass";
+import { Icon } from "@/ui/icons";
+import { cx } from "@/ui/cx";
+import g from "@/ui/glass.module.css";
+import ContactButton from "@/ui/ContactButton";
+import { Reveal } from "../work/[slug]/CaseClient";
+import { FocusFrame } from "./AboutClient";
+import s from "./about.module.css";
+
+export const metadata: Metadata = {
+  title: "About",
+  description: "Manujan Suryawanshi, immersive media designer in Pune: games and XR experiences you play with your whole body.",
+};
+
+const numbers = [
+  { value: String(projects.length), label: "Projects on the island" },
+  { value: "3", label: "Shown to a live audience" },
+  { value: "2", label: "Engines: Unity and Unreal" },
+  { value: "BA", label: "In history, where the myths come from" },
+];
+
+const path = [
+  { when: "2023", title: "Cosmos Maya", text: "Advanced Diploma in Animation (A+). On-the-job trainee in an animation production pipeline, finishing VFX shots." },
+  { when: "2024", title: "BA in History", text: "Where my stories come from. Samudra Manthan and Warli Seasons both start here." },
+  { when: "2026", title: "T Plus Plus", text: "3D Asset Developer, July to September. Game-ready props for real-time VR training, from gas masks to train cars." },
+  { when: "2026", title: "In front of an audience", text: "Stellar Exploration at Meraki '26, Tiny Tracks at the IMD design show, and Torii Clash live on stage." },
+  { when: "Now", title: "M.Des, Immersive Media Design", text: "MIT-ADT, Pune. Finishing in 2027, focused on games, XR and interaction." },
+];
+
+const principles = [
+  { n: "01", title: "One verb, felt in the body", text: "Each experience rests on one action you do with your hands or your whole body: grab and pull the serpent, throw a real punch.", link: { slug: "samudra-manthan", label: "Samudra Manthan VR" } },
+  { n: "02", title: "Say it without text", text: "Light, sound and water level tell you that you got it right, so the screen stays almost free of words.", link: { slug: "sunken-refuge", label: "Sunken Refuge" } },
+  { n: "03", title: "It never dies on stage", text: "There is always a fallback: a keyboard override, an AI fighter ready to step in, a desktop mode when there is no headset.", link: { slug: "torii-clash", label: "Torii Clash" } },
+  { n: "04", title: "I build what I design", text: "I prototype my own ideas in Unity and Unreal and model the assets in Blender, so the design is tested in the engine early.", link: { slug: "asset-vault", label: "Asset vault" } },
+];
+
+const toolkit = [
+  { group: "Engines", items: ["Unity (C#)", "Unreal (Blueprints)"] },
+  { group: "XR", items: ["Meta Quest", "AR Foundation / ARCore"] },
+  { group: "3D", items: ["Blender", "Maya", "Substance Painter", "InstaMAT"] },
+  { group: "Design", items: ["Figma", "After Effects"] },
+];
+
+export default function AboutPage() {
+  return (
+    <main className={s.page}>
+      <div className={s.backdrop} aria-hidden>
+        <div className={s.backdropImg} />
+        <span className={cx(s.orb, s.orbA)} /><span className={cx(s.orb, s.orbB)} />
+      </div>
+
+      <div className={g.scrollEdge} aria-hidden />
+      <nav className={cx(g.glass, s.capsule)} data-lg aria-label="Site">
+        <GlassLink size="sm" href="/" className={s.capsuleBtn}>{Icon.island} Island</GlassLink>
+        <GlassLink size="sm" href="/projects" className={s.capsuleBtn}>{Icon.grid} Projects</GlassLink>
+      </nav>
+
+      <header className={s.hero}>
+        <div className={s.heroText}>
+          <GlassChip className={s.kicker}><i className={s.dot} />About me</GlassChip>
+          <h1 className={s.title}>I design worlds you play with your whole body.</h1>
+          <p className={s.lede}>
+            Hi, I&rsquo;m Manujan, an immersive media designer in {pilot.location.split(",")[0]}. I make games and XR experiences where the controller is your
+            hands, your arms or your whole body, and I build them myself in Unity and Unreal.
+          </p>
+          <p className={s.lede}>
+            I studied history before design, so a lot of my work starts from Indian myth and craft: a churning ocean you pull with
+            your own arms, a Warli painting you finish with your finger.
+          </p>
+          <div className={s.heroActions}>
+            <ContactButton size="md">{Icon.mail} Get in touch</ContactButton>
+            <GlassLink href="/projects">See the work</GlassLink>
+          </div>
+        </div>
+        <div className={s.heroPhoto}>
+          <FocusFrame src="/media/me/camera.webp" alt="Manujan framing a shot with a camera outdoors" />
+        </div>
+      </header>
+
+      <section className={s.numbers} aria-label="In numbers">
+        {numbers.map((n, k) => (
+          <Reveal key={n.label} delay={k * 60} className={cx(g.glass, g.regular, s.number)}>
+            <span className={s.numberValue}>{n.value}</span>
+            <span className={s.numberLabel}>{n.label}</span>
+          </Reveal>
+        ))}
+      </section>
+
+      <section className={s.block} aria-labelledby="how">
+        <h2 id="how" className={s.h2}>How I work</h2>
+        <div className={s.principles}>
+          {principles.map((p, k) => (
+            <Reveal key={p.n} delay={k * 50} className={cx(g.glass, g.regular, s.principle)}>
+              <span className={s.pIndex}>{p.n}</span>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+              <Link href={`/work/${p.link.slug}`} className={s.pLink}>See it in {p.link.label} {Icon.next}</Link>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      <section className={s.block} aria-labelledby="path">
+        <h2 id="path" className={s.h2}>The path so far</h2>
+        <ol className={s.path}>
+          {path.map((p, k) => (
+            <Reveal key={p.title} delay={k * 50} className={s.step}>
+              <span className={s.when}>{p.when}</span>
+              <span className={s.node} aria-hidden />
+              <div className={cx(g.glass, g.regular, s.stepCard)} data-lg>
+                <h3>{p.title}</h3>
+                <p>{p.text}</p>
+              </div>
+            </Reveal>
+          ))}
+        </ol>
+      </section>
+
+      <section className={s.block} aria-labelledby="tools">
+        <h2 id="tools" className={s.h2}>Toolkit</h2>
+        <Reveal className={cx(g.glass, g.regular, s.toolkit)}>
+          {toolkit.map((t) => (
+            <div key={t.group} className={s.toolRow}>
+              <span className={s.toolGroup}>{t.group}</span>
+              <div className={s.toolChips}>{t.items.map((i) => <GlassChip key={i}>{i}</GlassChip>)}</div>
+            </div>
+          ))}
+        </Reveal>
+      </section>
+
+      <Reveal className={cx(g.glass, g.regular, s.cta)}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/media/me/portrait.webp" alt="" className={s.ctaPhoto} />
+        <h2 className={s.ctaTitle}>Let&rsquo;s make something</h2>
+        <p className={s.ctaText}>Games, XR experiences, 3D work, or just a hello.</p>
+        <div className={s.heroActions}>
+          <ContactButton size="md">{Icon.mail} Get in touch</ContactButton>
+          {pilot.links.map((l) => <GlassLink key={l.href} href={l.href} external>{l.label} {Icon.external}</GlassLink>)}
+        </div>
+      </Reveal>
+    </main>
+  );
+}

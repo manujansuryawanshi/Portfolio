@@ -1,0 +1,27 @@
+.page {
+  min-height: 100vh; padding: 7rem 2rem 5rem;
+  background: url("/media/island_render.png") center / cover fixed;
+}
+.intro { max-width: 46rem; margin: 0 auto 2.5rem; text-shadow: var(--text-shadow-glass); }
+.intro code { background: rgba(255,255,255,0.2); padding: 0.1rem 0.4rem; border-radius: 6px; }
+.h1 { font-size: var(--t-3xl); margin-bottom: 0.5rem; }
+.block { max-width: 72rem; margin: 0 auto 3rem; }
+.h2 { font-size: var(--t-xl); margin-bottom: 1rem; text-shadow: var(--text-shadow-glass); }
+.row { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: center; margin-bottom: 1rem; }
+.swatch { display: grid; gap: 0.2rem; font-size: var(--t-xs); text-shadow: var(--text-shadow-glass); }
+.swatch i { width: 5rem; height: 3.2rem; border-radius: 14px; border: 1px solid var(--glass-border); }
+.swatch small { opacity: 0.8; }
+.type { margin-top: 0.5rem; text-shadow: var(--text-shadow-glass); }
+.d1 { font-size: var(--t-large); font-weight: 700; letter-spacing: -0.025em; }
+.b1 { font-size: var(--t-md); }
+.mini { max-width: 18rem; }
+.screens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; align-items: start; }
+.cell, .cellWide, .cellFull { position: relative; padding-top: 1.6rem; }
+.cellFull { grid-column: 1 / -1; }
+.label { position: absolute; top: 0; left: 0.2rem; font-size: var(--t-xs); font-weight: 600; text-shadow: var(--text-shadow-glass); }
+@media (max-width: 900px) { .screens { grid-template-columns: 1fr; } .page { padding: 6rem 1rem 4rem; } }
+.controls { max-width: 28rem; }
+.hudWrap { position: relative; height: 4.5rem; }
+.hudWrap > * { position: absolute !important; top: 0 !important; left: 0 !important; transform: none !important; }
+.foot { max-width: 72rem; margin: 0 auto; font-size: var(--t-footnote); }
+.foot code { background: rgba(255,255,255,0.18); padding: 0.1rem 0.35rem; border-radius: 6px; }

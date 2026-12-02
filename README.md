@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Manujan Suryawanshi: portfolio
 
-## Getting Started
+An explorable 3D hub (Next.js 16, React Three Fiber, drei, postprocessing). Each project is a station orbiting a churning core. A 2D project list and case-study pages sit beside it for speed and accessibility.
 
-First, run the development server:
+## Run locally
 
-```bash
+```
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. Production check: `npm run build` then `npx next start`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Where things live
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Path | What it is |
+| --- | --- |
+| `src/data/projects.ts` | All copy, media lists, station colours and shapes |
+| `src/components/world/World.tsx` | The 3D scene: core, stars, stations, camera rig |
+| `src/components/world/Stations.tsx` | Procedural station models, one per `shape` |
+| `src/components/Experience.tsx` | Boot screen, HUD, station panel, profile, keyboard controls |
+| `src/app/work/[slug]/` | Case-study pages (static, one per project) |
+| `src/app/projects/` | 2D project list, also the fallback when WebGL is missing |
+| `public/media/<slug>/` | Web-ready images (`.webp`) and 8 to 10 second loops (`.mp4`, no audio) |
 
-## Learn More
+## Add a project
 
-To learn more about Next.js, take a look at the following resources:
+1. Put media in `public/media/<slug>/`.
+2. Add an entry to `projects` in `src/data/projects.ts`. Pick a `shape` or add one in `Stations.tsx`.
+3. The station appears in the ring automatically.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Media recipe (ffmpeg)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Loop: `ffmpeg -ss <start> -i in.mp4 -t 8 -an -vf "scale=1280:-2,fps=30" -c:v libx264 -preset slow -crf 28 -pix_fmt yuv420p -movflags +faststart loop-a.mp4`
 
-## Deploy on Vercel
+Poster: `ffmpeg -ss <start> -i in.mp4 -frames:v 1 -vf scale=1280:-2 -c:v libwebp -quality 80 loop-a.webp`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Image: `ffmpeg -i in.png -vf "scale='min(1920,iw)':-2" -c:v libwebp -quality 82 out.webp`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Controls
+
+Drag to look around. Click or tap a station. Arrow keys or A/D move between stations, Enter opens the case file, Esc returns to the hub.
+
+## Deploy (Vercel)
+
+1. Push this folder to a GitHub repository.
+2. Import the repository at vercel.com (framework: Next.js, root: this folder).
+3. Every push to the main branch redeploys.
