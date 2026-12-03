@@ -223,19 +223,22 @@ export function MobileSheet() {
 }
 
 /* ---------- VR prompt ---------- */
-export function VRPrompt({ supported, onEnter }: { supported: boolean | null; onEnter: () => void }) {
+export function VRPrompt({ supported, onEnter, onPreview }: { supported: boolean | null; onEnter: () => void; onPreview: () => void }) {
   return (
     <GlassPanel className={s.vr} aria-labelledby="vr-title">
       <div className={s.vrIcon} aria-hidden>{Icon.vr}</div>
       <h2 id="vr-title" className={g.title}>View in VR</h2>
       <p>
         {supported === false
-          ? "No headset found in this browser. Open this page in the Meta Quest browser to walk the island in VR."
+          ? "No headset found in this browser. Open this page in the Meta Quest browser, or preview VR here with your mouse."
           : "Stand on the island in your headset. Point at a landmark and pull the trigger to open it."}
       </p>
       <div className={s.actionsCenter}>
         <GlassButton variant="primary" onClick={onEnter} disabled={supported === false}>Enter VR</GlassButton>
         <GlassButton onClick={() => island.set({ overlay: null })}>Not now</GlassButton>
+      </div>
+      <div className={s.actionsCenter} style={{ marginTop: "0.7rem" }}>
+        <GlassButton size="sm" onClick={onPreview}>Preview with mouse</GlassButton>
       </div>
     </GlassPanel>
   );

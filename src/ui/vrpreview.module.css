@@ -1,0 +1,15 @@
+/* Desktop VR preview: gaze dot + controls bar (see VRPreview.tsx) */
+.dot {
+  position: fixed; left: 50%; top: 50%; z-index: 60; pointer-events: none;
+  width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.45), 0 0 10px rgba(255, 255, 255, 0.6);
+  transition: transform 0.18s var(--spring-bounce, ease-out);
+}
+.dot[data-hot] { transform: scale(1.8); }
+.bar {
+  position: fixed; left: 50%; bottom: 1.6rem; transform: translateX(-50%); z-index: 60;
+  display: flex; gap: 0.6rem; align-items: center; max-width: calc(100vw - 2rem);
+}
+.keys { white-space: normal; text-align: center; line-height: 1.5; }
+.keys b { font-weight: 650; margin-left: 0.7em; }
+.keys b:first-child { margin-left: 0; }

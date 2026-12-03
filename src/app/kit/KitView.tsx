@@ -79,7 +79,7 @@ export default function KitView() {
           <div className={k.cellWide}><span className={k.label}>Project pane</span><ProjectPane slug="stellar-exploration" /></div>
           <div className={k.cell}><span className={k.label}>Profile</span><ProfileCard /></div>
           <div className={k.cell}><span className={k.label}>Settings</span><SettingsPanel /></div>
-          <div className={k.cell}><span className={k.label}>VR prompt</span><VRPrompt supported={false} onEnter={() => {}} /></div>
+          <div className={k.cell}><span className={k.label}>VR prompt</span><VRPrompt supported={false} onEnter={() => {}} onPreview={() => {}} /></div>
           <div className={k.cell}><span className={k.label}>Driving HUD</span><div className={k.hudWrap}><DriveHUD /></div></div>
           <div className={k.cellFull}><span className={k.label}>Projects</span><ProjectGrid /></div>
         </div>

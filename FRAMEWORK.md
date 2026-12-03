@@ -70,7 +70,13 @@ The VR button opens a glass prompt. In a WebXR browser (Meta Quest Browser) "Ent
 
 **The site in 3D (VRUI.tsx).** HTML cannot render inside WebXR, so the site is rebuilt with @react-three/uikit (flexbox, scrolling, hover and ray clicks). The panel opens 1.5 m in front of the visitor and stays put. B or Y toggles it; when closed a small "Menu" pill floats below the view (for hand tracking). Tabs: Island (go to any landmark, back to the plaza), Projects, project detail (widgets, mechanic, sections, gallery, past work), About (player card stats and special moves), CV, Settings (time of day, sound, recentre) and Exit VR. Clicking a marker or landmark in the world opens that project here. Content comes from `projects.ts` and `cv.json`, so it never drifts from the website.
 
+**VR preview without a headset.** The VR prompt has "Preview with mouse" (sets `store.vrSim`). It runs the same menu and teleport on a desktop: click the world to lock the mouse and look around, the white dot in the centre is the gaze pointer (click to select), hold the right mouse button to aim the arc and release to teleport, Q / E snap turn, M toggles the menu, Esc frees the mouse and a second Esc (or "Exit preview") leaves. How it works: `CameraDirector` is unmounted and `VRLocomotion` puts the camera 1.6 m above the origin (fov 70); `WorldCanvas` passes a custom `events.compute` that aims every pointer ray at the screen centre while `vrSim` is on, so all existing onClick and hover handlers work as gaze. HUD and dot: `src/ui/VRPreview.tsx`.
+
 Rules: the panel font (Inter MSDF) is ASCII only, so all copy goes through `clean()` (curly quotes, dashes and "·" are mapped). Colours with alpha are `rgba(color, a)` (uikit has no backgroundOpacity). Give every Text in a scroll area `flexShrink={0}` or short pages can measure to a huge height and vanish. Post effects are switched off in VR (too costly per eye).
+
+## Cursor
+
+`src/ui/Cursor.tsx` (mounted in the root layout) replaces the system pointer with a circle for mouse and trackpad users: a dot on the pointer and a ring that trails it. The ring grows over anything clickable (links, buttons, roles, `[data-cursor="hover"]`, and 3D landmarks, which set `body.style.cursor = "pointer"`) and shrinks on press. Text fields keep the text caret. Touch devices never get it, it does not trail with reduced motion, and it hides while the mouse is locked (VR preview). The system pointer is hidden by `html.has-cursor` in `globals.css`, which is only added once the script runs.
 
 ## Commands
 

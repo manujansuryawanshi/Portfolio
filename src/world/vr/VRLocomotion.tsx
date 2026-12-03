@@ -5,10 +5,13 @@
 //   - Flick a thumbstick left or right: snap turn 30 degrees, turning around your head, not the room centre.
 // Teleport targets are the island's own ground meshes (no extra colliders): any surface facing
 // mostly up that is not part of a landmark. vrNav.goTo(slug) lands you next to a landmark.
+// Desktop preview (store.vrSim, no headset): click to lock the mouse and look around, hold the right
+// mouse button to aim the same arc from where you look, release to teleport. Q / E snap turn.
 import { useFrame, useThree } from "@react-three/fiber";
 import { XROrigin, useXR, useXRInputSourceState } from "@react-three/xr";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { useIsland } from "@/state/store";
 import { registry, landmarkOf, landmarkAnchor } from "../registry";
 
 export const VR_START = new THREE.Vector3(0, 5.45, 6); // the plaza in the middle of the island
@@ -94,9 +97,10 @@ export const vrNav = {
 
 export default function VRLocomotion() {
   const origin = useRef<Origin>(null);
-  const camera = useThree((s) => s.camera);
+  const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const gl = useThree((s) => s.gl);
   const session = useXR((s) => s.session);
+  const sim = useIsland((s) => s.vrSim);
   const left = useXRInputSourceState("controller", "left");
   const right = useXRInputSourceState("controller", "right");
 
@@ -118,26 +122,126 @@ export default function VRLocomotion() {
   const hand = useRef({
     left: { aiming: false, turned: false, hit: null as THREE.Vector3 | null },
     right: { aiming: false, turned: false, hit: null as THREE.Vector3 | null },
+    mouse: { aiming: false, turned: false, hit: null as THREE.Vector3 | null },
   });
+  // desktop preview: look angles (relative to the origin's yaw) and the right mouse button
+  const look = useRef({ yaw: 0, pitch: 0, rmb: false });
 
   useEffect(() => { nav.origin = origin.current; nav.head = camera; }, [camera]);
 
-  // each new session starts on the plaza, looking at the island
+  // each new session (or desktop preview) starts on the plaza, looking at the island
   useEffect(() => {
-    if (!session) return;
+    if (!session && !sim) return;
     groundCache = null;
     const o = origin.current;
     if (o) { o.position.copy(VR_START); o.rotation.set(0, 0, 0); }
-  }, [session]);
+    look.current = { yaw: 0, pitch: 0, rmb: false };
+  }, [session, sim]);
 
-  const ray = useMemo(() => ({ rc: new THREE.Raycaster(), m: new THREE.Matrix4(), p: new THREE.Vector3(), v: new THREE.Vector3(), q: new THREE.Vector3(), d: new THREE.Vector3() }), []);
+  // desktop preview: eye-level camera, mouse look (pointer lock), right-click teleport, Q / E snap turn
+  useEffect(() => {
+    if (!sim || session) return;
+    const el = gl.domElement;
+    const saved = { fov: camera.fov, near: camera.near };
+    camera.fov = 70; camera.near = 0.05; camera.updateProjectionMatrix();
+    const locked = () => document.pointerLockElement === el;
+    const move = (e: MouseEvent) => {
+      if (!locked()) return;
+      const l = look.current;
+      l.yaw -= e.movementX * 0.0022;
+      l.pitch = THREE.MathUtils.clamp(l.pitch - e.movementY * 0.0022, -1.35, 1.35);
+    };
+    const down = (e: MouseEvent) => {
+      if (e.button === 2) { look.current.rmb = true; e.preventDefault(); }
+      else if (e.button === 0 && !locked()) el.requestPointerLock?.();
+    };
+    const up = (e: MouseEvent) => { if (e.button === 2) look.current.rmb = false; };
+    const menu = (e: Event) => e.preventDefault();
+    const key = (e: KeyboardEvent) => {
+      if (e.repeat) return;
+      if (e.key === "q" || e.key === "Q") turn(SNAP);
+      if (e.key === "e" || e.key === "E") turn(-SNAP);
+    };
+    el.addEventListener("mousedown", down);
+    window.addEventListener("mouseup", up);
+    window.addEventListener("mousemove", move);
+    el.addEventListener("contextmenu", menu);
+    window.addEventListener("keydown", key);
+    return () => {
+      el.removeEventListener("mousedown", down);
+      window.removeEventListener("mouseup", up);
+      window.removeEventListener("mousemove", move);
+      el.removeEventListener("contextmenu", menu);
+      window.removeEventListener("keydown", key);
+      if (locked()) document.exitPointerLock();
+      camera.fov = saved.fov; camera.near = saved.near; camera.updateProjectionMatrix();
+    };
+  }, [sim, session, camera, gl]);
+
+  const ray = useMemo(() => ({ rc: new THREE.Raycaster(), m: new THREE.Matrix4(), p: new THREE.Vector3(), v: new THREE.Vector3(), q: new THREE.Vector3(), d: new THREE.Vector3(), e: new THREE.Euler(0, 0, 0, "YXZ") }), []);
+
+  /** trace the teleport arc from ray.p along ray.m's forward axis; returns the landing point or null */
+  const aim = () => {
+    ray.v.set(0, 0, -1).transformDirection(ray.m).multiplyScalar(SPEED);
+    const pos = arc.geo.attributes.position as THREE.BufferAttribute;
+    pos.setXYZ(0, ray.p.x, ray.p.y, ray.p.z);
+    let found: THREE.Vector3 | null = null;
+    let n = 1;
+    for (; n <= STEPS; n++) {
+      ray.q.copy(ray.p);
+      ray.p.addScaledVector(ray.v, STEP_T);
+      ray.v.y -= GRAVITY * STEP_T;
+      ray.d.copy(ray.p).sub(ray.q);
+      const len = ray.d.length();
+      ray.rc.set(ray.q, ray.d.normalize()); ray.rc.far = len;
+      const hit = ray.rc.intersectObjects(ground(), false)[0];
+      if (hit) {
+        pos.setXYZ(n, hit.point.x, hit.point.y, hit.point.z);
+        const up = hit.face ? tmp.n.copy(hit.face.normal).transformDirection(hit.object.matrixWorld).y : 0;
+        if (up > 0.6) found = hit.point.clone();
+        break;
+      }
+      pos.setXYZ(n, ray.p.x, ray.p.y, ray.p.z);
+      if (ray.p.y < -1) break; // fell into the sea
+    }
+    arc.geo.setDrawRange(0, Math.min(n + 1, STEPS + 1));
+    pos.needsUpdate = true;
+    arc.mat.color.set(found ? "#7ff3ff" : "#ff7a7a");
+    arc.line.visible = true;
+    arc.ring.visible = !!found;
+    if (found) arc.ring.position.copy(found).add(new THREE.Vector3(0, 0.03, 0));
+    return found;
+  };
 
   useFrame((_, __, frame?: XRFrame) => {
     const o = origin.current;
-    if (!session || !o) { arc.line.visible = arc.ring.visible = false; return; }
-    const ref = gl.xr.getReferenceSpace();
+    if ((!session && !sim) || !o) { arc.line.visible = arc.ring.visible = false; return; }
     let drawn = false;
 
+    // desktop preview: the camera is the head, 1.6 m above the origin
+    if (sim && !session) {
+      const l = look.current;
+      camera.position.set(o.position.x, o.position.y + 1.6, o.position.z);
+      camera.quaternion.setFromEuler(ray.e.set(l.pitch, o.rotation.y + l.yaw, 0));
+      camera.updateMatrixWorld();
+      const h = hand.current.mouse;
+      if (l.rmb) {
+        // the "hand" sits a little below and right of the eyes, pointing where you look
+        ray.m.copy(camera.matrixWorld);
+        ray.p.set(0.15, -0.35, -0.2).applyMatrix4(camera.matrixWorld);
+        h.aiming = true;
+        h.hit = aim();
+        drawn = true;
+      } else if (h.aiming) {
+        h.aiming = false;
+        if (h.hit) landAt(h.hit);
+        h.hit = null;
+      }
+      if (!drawn) arc.line.visible = arc.ring.visible = false;
+      return;
+    }
+
+    const ref = gl.xr.getReferenceSpace();
     for (const side of ["left", "right"] as const) {
       const st = side === "left" ? left : right;
       const h = hand.current[side];
@@ -158,35 +262,7 @@ export default function VRLocomotion() {
         o.updateMatrixWorld();
         ray.m.fromArray(pose.transform.matrix).premultiply(o.matrixWorld);
         ray.p.setFromMatrixPosition(ray.m);
-        ray.v.set(0, 0, -1).transformDirection(ray.m).multiplyScalar(SPEED);
-        const pos = arc.geo.attributes.position as THREE.BufferAttribute;
-        pos.setXYZ(0, ray.p.x, ray.p.y, ray.p.z);
-        h.hit = null;
-        let n = 1;
-        for (; n <= STEPS; n++) {
-          ray.q.copy(ray.p);
-          ray.p.addScaledVector(ray.v, STEP_T);
-          ray.v.y -= GRAVITY * STEP_T;
-          ray.d.copy(ray.p).sub(ray.q);
-          const len = ray.d.length();
-          ray.rc.set(ray.q, ray.d.normalize()); ray.rc.far = len;
-          const hit = ray.rc.intersectObjects(ground(), false)[0];
-          if (hit) {
-            pos.setXYZ(n, hit.point.x, hit.point.y, hit.point.z);
-            const up = hit.face ? tmp.n.copy(hit.face.normal).transformDirection(hit.object.matrixWorld).y : 0;
-            if (up > 0.6) h.hit = hit.point.clone();
-            break;
-          }
-          pos.setXYZ(n, ray.p.x, ray.p.y, ray.p.z);
-          if (ray.p.y < -1) break; // fell into the sea
-        }
-        arc.geo.setDrawRange(0, Math.min(n + 1, STEPS + 1));
-        pos.needsUpdate = true;
-        const ok = !!h.hit;
-        arc.mat.color.set(ok ? "#7ff3ff" : "#ff7a7a");
-        arc.line.visible = true;
-        arc.ring.visible = ok;
-        if (h.hit) arc.ring.position.copy(h.hit).add(new THREE.Vector3(0, 0.03, 0));
+        h.hit = aim();
         drawn = true;
       } else if (h.aiming && y > -0.3) {
         // released: go

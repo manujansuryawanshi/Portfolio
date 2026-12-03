@@ -52,3 +52,9 @@ html { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.28) transpa
 ::view-transition-group(.morph) { animation-duration: 520ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
 ::view-transition-image-pair(.morph) { animation-name: via-blur; }
 @keyframes via-blur { 35% { filter: blur(6px); } }
+
+/* Circular cursor (src/ui/Cursor.tsx): hide the system pointer only once the custom one is running,
+   and keep the text caret cursor in fields. */
+html.has-cursor, html.has-cursor * { cursor: none !important; }
+html.has-cursor input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+html.has-cursor textarea, html.has-cursor [contenteditable="true"] { cursor: text !important; }

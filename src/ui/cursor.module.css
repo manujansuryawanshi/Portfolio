@@ -1,0 +1,17 @@
+/* Circular cursor (Cursor.tsx). Hidden until a mouse moves; html[data-cursor] carries the state. */
+.dot, .ring {
+  position: fixed; left: 0; top: 0; z-index: 10000; pointer-events: none;
+  border-radius: 50%; opacity: 0; mix-blend-mode: difference;
+}
+.dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: #fff; }
+.ring {
+  width: 34px; height: 34px; margin: -17px 0 0 -17px;
+  box-shadow: inset 0 0 0 1.5px #fff;
+  transition: width 0.28s var(--spring-bounce, ease), height 0.28s var(--spring-bounce, ease), margin 0.28s var(--spring-bounce, ease), background-color 0.2s, opacity 0.2s;
+}
+:global(html.has-cursor) .dot, :global(html.has-cursor) .ring { opacity: 1; }
+:global(html[data-cursor="hot"]) .ring { width: 54px; height: 54px; margin: -27px 0 0 -27px; background-color: rgba(255, 255, 255, 0.18); }
+:global(html[data-cursor="hot"]) .dot { opacity: 0; }
+:global(html[data-cursor-down]) .ring { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+:global(html[data-cursor="text"]) .dot, :global(html[data-cursor="text"]) .ring,
+:global(html[data-cursor="hidden"]) .dot, :global(html[data-cursor="hidden"]) .ring { opacity: 0 !important; }

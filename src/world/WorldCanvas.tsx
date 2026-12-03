@@ -1,7 +1,7 @@
 "use client";
 // The 3D canvas: lights, atmosphere, water, island, camera, post effects and WebXR.
 // Graphics quality, depth of field and glow follow the visitor's settings.
-import { Canvas } from "@react-three/fiber";
+import { Canvas, events, type RootState } from "@react-three/fiber";
 import { useProgress } from "@react-three/drei";
 import { EffectComposer, Bloom, TiltShift2, Vignette } from "@react-three/postprocessing";
 import { XR, useXR, type createXRStore } from "@react-three/xr";
@@ -35,10 +35,11 @@ function LoadWatcher() {
 
 function Post() {
   const inXR = useXR((s) => !!s.session); // post effects cost too much per eye on a headset
+  const sim = useIsland((s) => s.vrSim);  // and the desktop VR preview should look like the headset
   const st = useIsland((s) => s.settings);
   const compact = useIsland((s) => s.compact);
   const q = QUALITY[st.quality];
-  if (!q.post || inXR) return null;
+  if (!q.post || inXR || sim) return null;
   const blur = 0.04 + st.dofStrength * 0.26;
   const night = resolveTimeOfDay(st.timeOfDay) === "night" ? 1 : 0;
   return (
@@ -50,15 +51,28 @@ function Post() {
   );
 }
 
+// Pointer rays come from the mouse, except in the desktop VR preview: there the mouse is locked
+// for looking and every pointer event aims through the gaze dot in the centre of the screen.
+const centreAware = (store: Parameters<typeof events>[0]) => ({
+  ...events(store),
+  compute(event: { offsetX: number; offsetY: number }, state: RootState) {
+    if (island.get().vrSim) state.pointer.set(0, 0);
+    else state.pointer.set((event.offsetX / state.size.width) * 2 - 1, -(event.offsetY / state.size.height) * 2 + 1);
+    state.raycaster.setFromCamera(state.pointer, state.camera);
+  },
+});
+
 export default function WorldCanvas({ xrStore }: { xrStore: ReturnType<typeof createXRStore> }) {
   const reduced = useIsland((s) => s.reducedMotion);
   const quality = useIsland((s) => s.settings.quality);
   const compact = useIsland((s) => s.compact);
+  const sim = useIsland((s) => s.vrSim);
   const q = QUALITY[compact && quality === "high" ? "medium" : quality];
   const hemi = useRef<THREE.HemisphereLight>(null);
   const sun = useRef<THREE.DirectionalLight>(null);
   return (
     <Canvas
+      events={centreAware}
       shadows={q.shadows}
       dpr={q.dpr}
       camera={{ fov: 32, near: 0.5, far: 900, position: [40, 10, 190] }}
@@ -86,7 +100,7 @@ export default function WorldCanvas({ xrStore }: { xrStore: ReturnType<typeof cr
           <VRUI />
         </Suspense>
         <LoadWatcher />
-        <CameraDirector />
+        {!sim && <CameraDirector />}
         <BoatDriver />
         {/* VR visitors start on the plaza; thumbstick teleport + snap turn */}
         <VRLocomotion />

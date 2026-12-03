@@ -10,6 +10,7 @@ import {
   SettingsPanel, DriveHUD, Toaster, ContactSheet, screenStyles as s,
 } from "@/ui/screens";
 import { GlassChip, Presence, glassClass as g } from "@/ui/Glass";
+import VRPreview from "@/ui/VRPreview";
 import { setSound } from "./audio";
 
 const WorldCanvas = dynamic(() => import("./WorldCanvas"), { ssr: false });
@@ -22,6 +23,7 @@ export default function IslandExperience() {
   const compact = useIsland((x) => x.compact);
   const sound = useIsland((x) => x.sound);
   const settings = useIsland((x) => x.settings);
+  const vrSim = useIsland((x) => x.vrSim);
   const [vrOk, setVrOk] = useState<boolean | null>(null);
 
   // environment + saved settings -> store
@@ -68,7 +70,10 @@ export default function IslandExperience() {
     try { await xrStore.enterVR(); } catch { setVrOk(false); island.set({ overlay: "vr" }); }
   };
 
-  const inWorld = phase === "hub" || phase === "focus";
+  // VR preview without a headset: same 3D menu and teleport, driven by mouse and keyboard
+  const previewVR = () => island.set({ overlay: null, phase: "hub", focus: null, vrSim: true });
+
+  const inWorld = (phase === "hub" || phase === "focus") && !vrSim;
   return (
     <main>
       <WorldCanvas xrStore={xrStore} />
@@ -83,7 +88,7 @@ export default function IslandExperience() {
 
       {(inWorld || phase === "drive") && <NameBadge />}
       {inWorld && <BottomNav />}
-      {phase === "hub" && !overlay && <GlassChip className={s.hint}>{compact ? "Drag to look around. Tap a glowing arrow to open a project." : "Drag to look around. Click a glowing arrow to open a project. Double-click the boat to sail."}</GlassChip>}
+      {phase === "hub" && !overlay && !vrSim && <GlassChip className={s.hint}>{compact ? "Drag to look around. Tap a glowing arrow to open a project." : "Drag to look around. Click a glowing arrow to open a project. Double-click the boat to sail."}</GlassChip>}
       <Presence show={phase === "drive"}><DriveHUD /></Presence>
 
       <Presence show={overlay === "profile"} className={s.overlayLeft}><ProfileCard /></Presence>
@@ -91,11 +96,12 @@ export default function IslandExperience() {
         <Presence key={o} show={overlay === o}>
           <div className={g.backdrop} onClick={() => island.set({ overlay: null })} />
           <div className={s.overlay} onClick={(e) => { if (e.target === e.currentTarget) island.set({ overlay: null }); }}>
-            {o === "grid" ? <ProjectGrid /> : o === "settings" ? <SettingsPanel /> : o === "contact" ? <ContactSheet onClose={() => island.set({ overlay: null })} /> : <VRPrompt supported={vrOk} onEnter={enterVR} />}
+            {o === "grid" ? <ProjectGrid /> : o === "settings" ? <SettingsPanel /> : o === "contact" ? <ContactSheet onClose={() => island.set({ overlay: null })} /> : <VRPrompt supported={vrOk} onEnter={enterVR} onPreview={previewVR} />}
           </div>
         </Presence>
       ))}
       <Presence show={compact && inWorld && !overlay}><MobileSheet /></Presence>
+      {vrSim && <VRPreview />}
       <Toaster />
     </main>
   );

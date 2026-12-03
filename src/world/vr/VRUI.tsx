@@ -47,16 +47,19 @@ const coverOf = (p: Project) => {
 };
 
 // one menu per session: keyed on the session so it starts fresh (open, Island tab) every time
+// (or per desktop preview, store.vrSim, where clicks come from the gaze dot in the middle of the screen)
 export default function VRUI() {
   const session = useXR((s) => s.session);
-  if (!session) return null;
-  return <VRMenu key={sessionId(session)} session={session} />;
+  const sim = useIsland((s) => s.vrSim);
+  if (session) return <VRMenu key={sessionId(session)} exit={() => session.end()} />;
+  if (sim) return <VRMenu key="sim" sim exit={() => island.set({ vrSim: false })} />;
+  return null;
 }
 const ids = new WeakMap<XRSession, number>();
 let nextId = 0;
 const sessionId = (s: XRSession) => { if (!ids.has(s)) ids.set(s, ++nextId); return ids.get(s)!; };
 
-function VRMenu({ session }: { session: XRSession }) {
+function VRMenu({ exit, sim = false }: { exit: () => void; sim?: boolean }) {
   const camera = useThree((s) => s.camera);
   const panel = useRef<THREE.Group>(null);
   const pill = useRef<THREE.Group>(null);
@@ -83,6 +86,13 @@ function VRMenu({ session }: { session: XRSession }) {
       setOpen(true); place.current = true;
     });
   }, []);
+
+  useEffect(() => {
+    if (!sim) return;
+    const k = (e: KeyboardEvent) => { if (!e.repeat && (e.key === "m" || e.key === "M")) setOpen((o) => { if (!o) place.current = true; return !o; }); };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [sim]);
 
   const tmp = useRef({ head: new THREE.Vector3(), dir: new THREE.Vector3(), q: new THREE.Vector3() });
 
@@ -137,11 +147,11 @@ function VRMenu({ session }: { session: XRSession }) {
       <group ref={panel} visible={open}>
         {open && (
           <Container pixelSize={PX} depthTest={false} renderOrder={10} width={W} height={H} flexDirection="column" padding={26} gap={18}
-            borderRadius={44} backgroundColor={rgba(C.glass, 0.9)} borderWidth={2} borderColor={rgba("#9fe9f2", 0.5)}>
-            <TabBar view={view} go={go} close={() => setOpen(false)} exit={() => session.end()} />
+            borderRadius={44} backgroundColor={rgba(C.glass, 0.94)} borderWidth={2} borderColor={rgba("#9fe9f2", 0.5)}>
+            <TabBar view={view} go={go} close={() => setOpen(false)} exit={exit} />
             <Container key={view + (slug ?? "")} flexGrow={1} flexShrink={1} flexDirection="column" overflow="scroll" gap={18} paddingRight={10}
               scrollbarColor={C.tint} scrollbarWidth={8} scrollbarBorderRadius={4}>
-              {view === "island" && <IslandView openProject={openProject} close={() => setOpen(false)} />}
+              {view === "island" && <IslandView sim={sim} openProject={openProject} close={() => setOpen(false)} />}
               {view === "projects" && <ProjectsView openProject={openProject} />}
               {view === "project" && slug && <ProjectView slug={slug} back={() => go("projects")} close={() => setOpen(false)} />}
               {view === "about" && <AboutView />}
@@ -204,14 +214,16 @@ function Widget({ value, label }: { value: string; label: string }) {
 
 /* ---------- views ---------- */
 
-function IslandView({ openProject, close }: { openProject: (s: string) => void; close: () => void }) {
+function IslandView({ openProject, close, sim }: { openProject: (s: string) => void; close: () => void; sim: boolean }) {
   const visited = useIsland((s) => s.visited);
   return (
     <>
       <Card>
         <Kicker>Welcome to the island</Kicker>
         <H1>Walk around my work</H1>
-        <Body>Every landmark is a project. Push a thumbstick forward to aim, let go to teleport. Flick it left or right to turn. Point and pull the trigger to click. Press B or Y to open or close this menu.</Body>
+        <Body>{sim
+          ? "VR preview without a headset. Move the mouse to look. The white dot is your gaze: click to select. Hold the right mouse button to aim, let go to teleport. Q and E turn. M opens or closes this menu. Esc frees the mouse."
+          : "Every landmark is a project. Push a thumbstick forward to aim, let go to teleport. Flick it left or right to turn. Point and pull the trigger to click. Press B or Y to open or close this menu."}</Body>
         <Container flexDirection="row" gap={10} marginTop={6}>
           <Button label="Back to the plaza" onClick={() => { vrNav.home(); close(); }} />
         </Container>

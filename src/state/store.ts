@@ -50,6 +50,7 @@ export type IslandState = {
   boatSpeed: number;        // live readout while driving (knots, for the HUD)
   visited: string[];        // projects this visitor has opened (saved)
   toasts: Toast[];          // iOS-style banners
+  vrSim: boolean;           // VR preview on a desktop: mouse look, right-click teleport, gaze dot (no headset)
 };
 
 export type Toast = { id: number; title: string; body?: string; kind?: "discover" | "reward" | "info" };
@@ -57,7 +58,7 @@ export type Toast = { id: number; title: string; body?: string; kind?: "discover
 const initial: IslandState = {
   phase: "loading", focus: null, hovered: null, overlay: null,
   sound: true, progress: 0, compact: false, reducedMotion: false,
-  settings: defaultSettings, boatSpeed: 0, visited: [], toasts: [],
+  settings: defaultSettings, boatSpeed: 0, visited: [], toasts: [], vrSim: false,
 };
 const VKEY = "island.visited.v1";
 let toastId = 0;

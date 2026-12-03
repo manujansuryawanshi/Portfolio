@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { LiquidGlassProvider } from "@/ui/Glass";
+import Cursor from "@/ui/Cursor";
 import { fontVariables } from "./fonts";
 import "@/ui/tokens.css";
 import "./globals.css";
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <LiquidGlassProvider />
         {children}
+        <Cursor />
       </body>
     </html>
   );
