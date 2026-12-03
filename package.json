@@ -14,6 +14,7 @@
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@react-three/postprocessing": "^3.2.2",
+    "@react-three/uikit": "^1.0.78",
     "@react-three/xr": "^6.6.32",
     "next": "16.4.6",
     "postprocessing": "^6.39.6",

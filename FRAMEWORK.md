@@ -17,7 +17,8 @@ How the site is put together, and how to change it without breaking anything. Th
 | `src/world/reactions.ts` | Click reactions (squash, sway, hop, launch, spin, punch, glow). |
 | `src/world/CameraDirector.tsx` | Boat intro, hub orbit, flights to a landmark. |
 | `src/world/WorldPane.tsx` | Pins the glass project pane in 3D beside the focused landmark. |
-| `src/world/VRPanel.tsx` | The same content as a 3D glass slab while in a headset. |
+| `src/world/vr/VRLocomotion.tsx` | VR movement: thumbstick teleport arc, 30° snap turn, `vrNav.goTo(slug)` / `vrNav.home()`. Owns the `XROrigin`. |
+| `src/world/vr/VRUI.tsx` | The whole website as a floating 3D glass panel in a headset (@react-three/uikit): Island, Projects, project detail, About, CV, Settings, Exit VR. |
 | `src/world/Water.tsx` | Faceted animated sea shader (colours follow the time of day). |
 | `src/world/Atmosphere.tsx` | Day, sunset and night presets, plus Live (follows the time in Pune): sky, fog, sun or moon, water, glow, stars. |
 | `src/world/BoatDriver.tsx` | Sail the boat: double-click it, W A S D or arrows, Space to brake, Esc returns it to the dock. Shore and obstacle collision. |
@@ -63,7 +64,13 @@ Liquid Glass notes: controls use the clear material (refraction, little blur), b
 
 ## VR
 
-The VR button in the top bar opens a glass prompt. In a WebXR browser (Meta Quest Browser) "Enter VR" starts an immersive session with the visitor standing on the central plaza. Pointing at a landmark and pulling the trigger opens a 3D glass panel. Desktop browsers without a headset show a note instead.
+The VR button opens a glass prompt. In a WebXR browser (Meta Quest Browser) "Enter VR" starts an immersive session on the central plaza. Desktop browsers without a headset show a note instead.
+
+**Moving (VRLocomotion.tsx).** Push either thumbstick forward: a curved arc shows the landing spot (cyan = can stand, red = water, walls or buildings). Let go to teleport. Flick left or right for a 30° snap turn around the head. Teleport targets are the island's own meshes: any surface facing mostly up that is not part of a landmark, so no collider set-up is needed in Blender. Tune `SPEED` (reach), `SNAP` (turn angle) and `VR_START` at the top of the file.
+
+**The site in 3D (VRUI.tsx).** HTML cannot render inside WebXR, so the site is rebuilt with @react-three/uikit (flexbox, scrolling, hover and ray clicks). The panel opens 1.5 m in front of the visitor and stays put. B or Y toggles it; when closed a small "Menu" pill floats below the view (for hand tracking). Tabs: Island (go to any landmark, back to the plaza), Projects, project detail (widgets, mechanic, sections, gallery, past work), About (player card stats and special moves), CV, Settings (time of day, sound, recentre) and Exit VR. Clicking a marker or landmark in the world opens that project here. Content comes from `projects.ts` and `cv.json`, so it never drifts from the website.
+
+Rules: the panel font (Inter MSDF) is ASCII only, so all copy goes through `clean()` (curly quotes, dashes and "·" are mapped). Colours with alpha are `rgba(color, a)` (uikit has no backgroundOpacity). Give every Text in a scroll area `flexShrink={0}` or short pages can measure to a huge height and vanish. Post effects are switched off in VR (too costly per eye).
 
 ## Commands
 

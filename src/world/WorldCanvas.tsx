@@ -4,7 +4,7 @@
 import { Canvas } from "@react-three/fiber";
 import { useProgress } from "@react-three/drei";
 import { EffectComposer, Bloom, TiltShift2, Vignette } from "@react-three/postprocessing";
-import { XR, XROrigin, type createXRStore } from "@react-three/xr";
+import { XR, useXR, type createXRStore } from "@react-three/xr";
 import { Suspense, useEffect, useRef } from "react";
 import * as THREE from "three";
 import { island, useIsland, resolveTimeOfDay } from "@/state/store";
@@ -13,7 +13,8 @@ import Water from "./Water";
 import CameraDirector from "./CameraDirector";
 import WorldPane from "./WorldPane";
 import Markers from "./Markers";
-import VRPanel from "./VRPanel";
+import VRUI from "./vr/VRUI";
+import VRLocomotion from "./vr/VRLocomotion";
 import Atmosphere from "./Atmosphere";
 import BoatDriver from "./BoatDriver";
 
@@ -33,10 +34,11 @@ function LoadWatcher() {
 }
 
 function Post() {
+  const inXR = useXR((s) => !!s.session); // post effects cost too much per eye on a headset
   const st = useIsland((s) => s.settings);
   const compact = useIsland((s) => s.compact);
   const q = QUALITY[st.quality];
-  if (!q.post) return null;
+  if (!q.post || inXR) return null;
   const blur = 0.04 + st.dofStrength * 0.26;
   const night = resolveTimeOfDay(st.timeOfDay) === "night" ? 1 : 0;
   return (
@@ -81,13 +83,13 @@ export default function WorldCanvas({ xrStore }: { xrStore: ReturnType<typeof cr
           <Island />
           <WorldPane />
           <Markers />
-          <VRPanel />
+          <VRUI />
         </Suspense>
         <LoadWatcher />
         <CameraDirector />
         <BoatDriver />
-        {/* VR visitors stand on the plaza in the middle of the island */}
-        <XROrigin position={[0, 5.45, 6]} />
+        {/* VR visitors start on the plaza; thumbstick teleport + snap turn */}
+        <VRLocomotion />
         <Post />
       </XR>
     </Canvas>
