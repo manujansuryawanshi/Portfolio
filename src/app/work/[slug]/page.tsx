@@ -144,6 +144,13 @@ export default async function CasePage(props: PageProps<"/work/[slug]">) {
         </section>
       )}
 
+      {rest.length > 0 && (
+        <section className={s.gallery} aria-label="Gallery">
+          <h2 className={s.galleryTitle}>Gallery</h2>
+          <Gallery items={rest} />
+        </section>
+      )}
+
       {p.archive && (
         <section className={s.archive} aria-label="More work">
           <h2 className={s.galleryTitle}>More work</h2>
@@ -167,13 +174,6 @@ export default async function CasePage(props: PageProps<"/work/[slug]">) {
               {grp.images && <Gallery items={grp.images.map((im) => ({ kind: "image" as const, ...im }))} />}
             </div>
           ))}
-        </section>
-      )}
-
-      {rest.length > 0 && (
-        <section className={s.gallery} aria-label="Gallery">
-          <h2 className={s.galleryTitle}>Gallery</h2>
-          <Gallery items={rest} />
         </section>
       )}
 

@@ -362,33 +362,32 @@ export const projects: Project[] = [
   {
     slug: "asset-vault",
     title: "Asset vault",
-    highlight: { value: "6 crafts", label: "3D, motion, VFX, 2D, Unreal, graphic design" },
+    highlight: { value: "Unreal 5", label: "Confined-space VR props" },
     fact: { value: "T++", label: "3D asset internship, 2026" },
-    kind: "Everything before XR: 3D, motion, VFX, 2D and design",
+    kind: "3D assets, plus everything before XR",
     engine: "Blender, Maya, Unreal 5, After Effects, Nuke, Premiere Pro, Photoshop, Substance, InstaMAT",
     platform: "Real-time, film and print",
-    role: "3D asset developer at T Plus Plus, animation trainee at Cosmos Maya, freelance",
+    role: "3D asset developer at T Plus Plus; freelance and personal work",
     tags: ["3D art"],
     summary:
-      "The work that came before the games: game-ready props from my T Plus Plus internship, motion graphics and product films, VFX and 2D animation from Cosmos Maya, environments in Unreal, and branding for small clients.",
+      "Game-ready props for confined-space VR safety training, made during my T Plus Plus internship. Below them, everything before XR: freelance motion graphics and product films, Unreal environments, VFX and 2D showreels, 3D studies, branding and instructional posters.",
     mechanic: {
       name: "Budget first",
       text: "Each asset starts from its triangle and texture budget, with power-of-two textures set up for engine streaming. The same habit carried over from shots with a deadline in Nuke and After Effects.",
     },
     sections: [
       {
-        heading: "Experience",
+        heading: "What was made where",
         body: [
-          "3D Asset Developer, T Plus Plus (Jul to Sep 2026): props for real-time VR training, from gas masks to sewer valves and train cars.",
-          "On-the-job trainee, Cosmos Maya (2023): animation production pipeline and VFX shot finishing in Nuke, After Effects and Premiere Pro.",
-          "Freelance: 3D product films, logo animation, logo design and print graphics for independent clients.",
+          "3D Asset Developer, T Plus Plus (Jul to Sep 2026): game-ready props for a confined-space VR safety trainer in Unreal Engine 5, such as the rescue tripod, harness, gas detector, manhole and valves. The showreel at the top is this work.",
+          "Everything else on this page is freelance or my own work: product films, motion graphics, environments, VFX and 2D showreels, branding and posters.",
         ],
       },
     ],
     archive: [
       {
         heading: "Motion graphics and product films",
-        text: "Modelled and lit in Blender, finished in After Effects.",
+        text: "Freelance and personal films, modelled and lit in Blender, finished in After Effects.",
         tools: "Blender, After Effects",
         videos: [
           { id: "pDxBoqMOHVg", title: "BMW motion graphics" },
@@ -407,7 +406,7 @@ export const projects: Project[] = [
       },
       {
         heading: "VFX and 2D animation",
-        text: "Showreels from the Advanced Diploma in Animation and the Cosmos Maya traineeship: compositing, clean-up and shot finishing, plus hand-drawn 2D animation.",
+        text: "My own showreels: compositing, clean-up and shot finishing, plus hand-drawn 2D animation.",
         tools: "Nuke, After Effects, Premiere Pro",
         videos: [
           { id: "yieXJihxZQQ", title: "VFX showreel" },
@@ -416,7 +415,7 @@ export const projects: Project[] = [
       },
       {
         heading: "Earlier 3D in Maya and Blender",
-        text: "Where it started: props, product design, characters and interiors, modelled and shaded from scratch.",
+        text: "Personal and freelance 3D: props, product design, characters and interiors, modelled and shaded from scratch.",
         tools: "Maya, Blender",
         images: [
         { src: "/media/archive/past/flask.webp", alt: "Potion flask, glass and liquid shading" },
@@ -429,11 +428,22 @@ export const projects: Project[] = [
         { src: "/media/archive/past/donut.webp", alt: "Donut" },
         { src: "/media/archive/past/maya-room.webp", alt: "Living room interior in Maya" },
         { src: "/media/archive/past/maya-buggy.webp", alt: "Buggy wireframe in Maya" },
+        { src: "/media/archive/past/blaster-2.webp", alt: "Sci-fi blaster, reverse" },
+        { src: "/media/archive/past/flask-2.webp", alt: "Frosted potion flask" },
+        { src: "/media/archive/past/duster-2.webp", alt: "Duster, studio render" },
+        { src: "/media/archive/past/witch.webp", alt: "Character with patterned robe" },
+        { src: "/media/archive/past/hand.webp", alt: "Hand model" },
+        { src: "/media/archive/past/lighthouse.webp", alt: "Coastal lighthouse scene" },
+        { src: "/media/archive/past/maya-head.webp", alt: "Head topology in Maya" },
+        { src: "/media/archive/past/maya-hand.webp", alt: "Hand topology in Maya" },
+        { src: "/media/archive/past/maya-room-2.webp", alt: "Interior with wireframe in Maya" },
+        { src: "/media/archive/past/maya-stairs.webp", alt: "Spiral staircase in Maya" },
+        { src: "/media/archive/past/maya-ufo.webp", alt: "Toy UFO in Maya" },
         ],
       },
       {
         heading: "Branding: Tirthbhumi Farmers Produce Company",
-        text: "Logo explorations for a farmers' cooperative, from a figurative ploughman to a monogram growing out of the fields.",
+        text: "Freelance logo explorations for a client from a farming background, from a figurative ploughman to a monogram growing out of the fields.",
         images: [
         { src: "/media/archive/past/tb-1.webp", alt: "Ploughman mark" },
         { src: "/media/archive/past/tb-2.webp", alt: "Leaf monogram" },
@@ -443,12 +453,12 @@ export const projects: Project[] = [
         ],
       },
       {
-        heading: "Information design",
-        text: "Step-by-step safety and hygiene posters in Hindi for a seed processing plant, drawn so workers can follow them without reading much.",
+        heading: "Instructional posters: RC Group",
+        text: "Freelance step-by-step instruction posters in Hindi for RC Group's factory in Gujarat, drawn so workers can follow them without reading much.",
         images: [
         { src: "/media/archive/past/sop-hands.webp", alt: "Hand-washing instructions" },
         { src: "/media/archive/past/sop-gown.webp", alt: "Gowning procedure" },
-        { src: "/media/archive/past/sop-1.webp", alt: "Seed loading steps" },
+        { src: "/media/archive/past/sop-1.webp", alt: "Loading steps" },
         { src: "/media/archive/past/sop-2.webp", alt: "Cleaning section steps" },
         ],
       },
@@ -472,11 +482,18 @@ export const projects: Project[] = [
     ],
     media: [
       { kind: "video", src: m("archive", "loop-a.mp4"), poster: m("archive", "loop-a.webp"), alt: "3D asset showreel" },
-      { kind: "image", src: m("archive", "door-1.webp"), alt: "Sci-fi door render", wide: true },
-      { kind: "image", src: m("archive", "door-3.webp"), alt: "Sci-fi door render, detail" },
-      { kind: "image", src: m("archive", "asset-2.webp"), alt: "Asset render" },
-      { kind: "image", src: m("archive", "asset-7.webp"), alt: "Asset render" },
-      { kind: "image", src: m("archive", "dada.webp"), alt: "Window model for 3D printing" },
+      { kind: "image", src: m("archive", "asset-3.webp"), alt: "T++: rescue tripod, manhole and gas detector", wide: true },
+      { kind: "image", src: m("archive", "asset-2.webp"), alt: "T++: safety harness on a character" },
+      { kind: "image", src: m("archive", "asset-4.webp"), alt: "T++: helmet lamp and radio" },
+      { kind: "image", src: m("archive", "asset-6.webp"), alt: "T++: valves and pipes" },
+      { kind: "image", src: m("archive", "asset-5.webp"), alt: "T++: tools and lubricant bottle" },
+      { kind: "image", src: m("archive", "asset-8.webp"), alt: "T++: barrier posts and chain" },
+      { kind: "image", src: m("archive", "asset-7.webp"), alt: "T++: wound texture study" },
+      { kind: "image", src: m("archive", "door-1.webp"), alt: "Personal: sci-fi door render", wide: true },
+      { kind: "image", src: m("archive", "door-3.webp"), alt: "Personal: sci-fi door, hangar light" },
+      { kind: "image", src: m("archive", "door-2.webp"), alt: "Personal: sci-fi door, street light" },
+      { kind: "image", src: m("archive", "trophy.webp"), alt: "Freelance: trophy design" },
+      { kind: "image", src: m("archive", "dada.webp"), alt: "Freelance: window model for 3D printing" },
     ],
     links: [
       { label: "Asset work on Behance", href: "https://www.behance.net/gallery/258634605/3d-Asset-Devolopment" },

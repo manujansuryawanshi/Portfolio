@@ -164,3 +164,4 @@
 .ytPlay svg { width: 1.5rem; height: 1.5rem; margin-left: 3px; }
 .ytBtn:hover .ytPlay { transform: translate(-50%, -50%) scale(1.1); }
 .ytBtn:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+.archiveGroup + .archiveGroup { margin-top: 3rem; padding-top: 2.6rem; box-shadow: inset 0 1px 0 var(--separator, rgba(255,255,255,0.12)); }
