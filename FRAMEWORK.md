@@ -76,7 +76,7 @@ Rules: the panel font (Inter MSDF) is ASCII only, so all copy goes through `clea
 
 ## Cursor
 
-`src/ui/Cursor.tsx` (mounted in the root layout) replaces the system pointer with a circle for mouse and trackpad users: a dot on the pointer and a ring that trails it. The ring grows over anything clickable (links, buttons, roles, `[data-cursor="hover"]`, and 3D landmarks, which set `body.style.cursor = "pointer"`) and shrinks on press. Text fields keep the text caret. Touch devices never get it, it does not trail with reduced motion, and it hides while the mouse is locked (VR preview). The system pointer is hidden by `html.has-cursor` in `globals.css`, which is only added once the script runs.
+`src/ui/Cursor.tsx` (mounted in the root layout) replaces the system pointer for mouse and trackpad users with a round liquid-glass cat (dark glass body with backdrop blur, iridescent rim, pastel glow at the bottom) that trails just below-right of the pointer, plus a tiny dot exactly on the pointer (the hotspot). The cat leans into motion and blinks. It grows and gets happy ^ ^ eyes over anything clickable (links, buttons, roles, `[data-cursor="hover"]`, and 3D landmarks, which set `body.style.cursor = "pointer"`) and squishes on press. Text fields keep the text caret. Touch devices never get it, it does not trail with reduced motion, and it hides while the mouse is locked (VR preview). The system pointer is hidden by `html.has-cursor` in `globals.css`, which is only added once the script runs.
 
 ## Commands
 
