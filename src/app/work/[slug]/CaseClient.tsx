@@ -44,6 +44,24 @@ export function TiltFrame({ children, className }: { children: ReactNode; classN
   return <div ref={ref} className={cx(s.tilt, className)}>{children}</div>;
 }
 
+/** YouTube facade: a thumbnail and play button; the real player loads only on click */
+export function YouTubeLite({ id, title }: { id: string; title: string }) {
+  const [on, setOn] = useState(false);
+  return (
+    <div className={cx(g.glass, s.yt)} data-lg>
+      {on
+        ? <iframe src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`} title={title} allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen />
+        : (
+          <button className={s.ytBtn} onClick={() => setOn(true)} aria-label={`Play ${title}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" />
+            <span className={s.ytPlay} aria-hidden>{Icon.play}</span>
+          </button>
+        )}
+    </div>
+  );
+}
+
 /** masonry gallery; clicking an item opens a glass lightbox with arrows and Esc */
 export function Gallery({ items }: { items: Media[] }) {
   const [open, setOpen] = useState<number | null>(null);

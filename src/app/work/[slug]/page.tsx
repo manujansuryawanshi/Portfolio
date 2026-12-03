@@ -6,7 +6,7 @@ import { GlassLink, GlassChip } from "@/ui/Glass";
 import { Icon } from "@/ui/icons";
 import { cx } from "@/ui/cx";
 import g from "@/ui/glass.module.css";
-import { Reveal, TiltFrame, Gallery } from "./CaseClient";
+import { Reveal, TiltFrame, Gallery, YouTubeLite } from "./CaseClient";
 import s from "./case.module.css";
 import { titleStyle, heroTitleStyle } from "@/ui/projectType";
 import ContactButton from "@/ui/ContactButton";
@@ -37,7 +37,7 @@ export default async function CasePage(props: PageProps<"/work/[slug]">) {
   const nextThumb = nextLead?.kind === "video" ? nextLead.poster : nextLead?.src;
 
   const widgets = [
-    { value: p.year, label: "Year" },
+    p.fact ?? { value: p.year ?? "", label: "Year" },
     { value: p.highlight.value, label: p.highlight.label },
     { value: p.engine.split(",")[0].split("(")[0].trim(), label: "Built with" },
   ];
@@ -141,6 +141,32 @@ export default async function CasePage(props: PageProps<"/work/[slug]">) {
               allowFullScreen
             />
           </Reveal>
+        </section>
+      )}
+
+      {p.archive && (
+        <section className={s.archive} aria-label="More work">
+          <h2 className={s.galleryTitle}>More work</h2>
+          {p.archive.map((grp) => (
+            <div key={grp.heading} className={s.archiveGroup}>
+              <Reveal className={s.archiveHead}>
+                <h3>{grp.heading}</h3>
+                <p>{grp.text}</p>
+                {grp.tools && <GlassChip>{grp.tools}</GlassChip>}
+              </Reveal>
+              {grp.videos && (
+                <div className={s.videoGrid}>
+                  {grp.videos.map((v, k) => (
+                    <Reveal key={v.id} delay={(k % 3) * 60} className={s.videoCard}>
+                      <YouTubeLite id={v.id} title={v.title} />
+                      <span className={s.videoTitle}>{v.title}</span>
+                    </Reveal>
+                  ))}
+                </div>
+              )}
+              {grp.images && <Gallery items={grp.images.map((im) => ({ kind: "image" as const, ...im }))} />}
+            </div>
+          ))}
         </section>
       )}
 

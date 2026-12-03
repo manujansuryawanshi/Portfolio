@@ -56,7 +56,7 @@ export default function ProjectsPage() {
                 <span className={s.text}>
                   <span className={s.cardTitle} style={titleStyle(p.slug, 1.9)}>{p.title}</span>
                   <span className={s.kind}>{p.kind}</span>
-                  <span className={s.meta}><i className={s.dot} />{p.engine.split(",")[0]} · {p.year}</span>
+                  <span className={s.meta}><i className={s.dot} />{p.engine.split(",")[0]}{p.year ? ` · ${p.year}` : ""}</span>
                 </span>
               </Link>
             </li>

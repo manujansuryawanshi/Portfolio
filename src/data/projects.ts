@@ -16,11 +16,20 @@ export type Media =
   | { kind: "video"; src: string; poster: string; alt: string; portrait?: boolean }
   | { kind: "image"; src: string; alt: string; wide?: boolean };
 
+export type ArchiveGroup = {
+  heading: string;
+  text: string;
+  tools?: string;
+  videos?: { id: string; title: string }[]; // YouTube ids
+  images?: { src: string; alt: string }[];
+};
+
 export type Project = {
   slug: string;
   title: string;
   kind: string; // one-line genre, user-facing
-  year: string;
+  year?: string;
+  fact?: { value: string; label: string }; // shown instead of the year where one year would be wrong
   engine: string;
   platform: string;
   role: string;
@@ -33,6 +42,7 @@ export type Project = {
   media: Media[];
   links?: { label: string; href: string }[];
   youtube?: string; // video id of the full-length video, embedded on the case page
+  archive?: ArchiveGroup[]; // past-work groups (videos + images), shown under the story
   note?: string;
   color: string; // station accent
   shape: StationShape;
@@ -352,25 +362,111 @@ export const projects: Project[] = [
   {
     slug: "asset-vault",
     title: "Asset vault",
-    highlight: { value: "Game-ready", label: "Within strict poly budgets" },
-    kind: "Production 3D assets and renders",
-    year: "2023 to 2026",
-    engine: "Blender, InstaMAT, Substance, Unreal 5",
-    platform: "Real-time pipelines",
-    role: "3D asset developer at T Plus Plus, freelance work",
+    highlight: { value: "6 crafts", label: "3D, motion, VFX, 2D, Unreal, graphic design" },
+    fact: { value: "T++", label: "3D asset internship, 2026" },
+    kind: "Everything before XR: 3D, motion, VFX, 2D and design",
+    engine: "Blender, Maya, Unreal 5, After Effects, Nuke, Premiere Pro, Photoshop, Substance, InstaMAT",
+    platform: "Real-time, film and print",
+    role: "3D asset developer at T Plus Plus, animation trainee at Cosmos Maya, freelance",
     tags: ["3D art"],
     summary:
-      "Game-ready props and environments from my internship at T Plus Plus, plus product renders and freelance work. Low-poly modelling, retopology, UVs and PBR texturing within strict polygon budgets.",
+      "The work that came before the games: game-ready props from my T Plus Plus internship, motion graphics and product films, VFX and 2D animation from Cosmos Maya, environments in Unreal, and branding for small clients.",
     mechanic: {
       name: "Budget first",
-      text: "Each asset starts from its triangle and texture budget, with power-of-two textures set up for engine streaming.",
+      text: "Each asset starts from its triangle and texture budget, with power-of-two textures set up for engine streaming. The same habit carried over from shots with a deadline in Nuke and After Effects.",
     },
     sections: [
       {
         heading: "Experience",
         body: [
           "3D Asset Developer, T Plus Plus (Jul to Sep 2026): props for real-time VR training, from gas masks to sewer valves and train cars.",
-          "On-the-job trainee, Cosmos Maya (2023): animation production pipeline and VFX shot finishing.",
+          "On-the-job trainee, Cosmos Maya (2023): animation production pipeline and VFX shot finishing in Nuke, After Effects and Premiere Pro.",
+          "Freelance: 3D product films, logo animation, logo design and print graphics for independent clients.",
+        ],
+      },
+    ],
+    archive: [
+      {
+        heading: "Motion graphics and product films",
+        text: "Modelled and lit in Blender, finished in After Effects.",
+        tools: "Blender, After Effects",
+        videos: [
+          { id: "pDxBoqMOHVg", title: "BMW motion graphics" },
+          { id: "N268ooG3GeM", title: "Cinematic 3D product animation" },
+          { id: "01m8gYASdgk", title: "3D logo animation" },
+        ],
+      },
+      {
+        heading: "Environments in Unreal",
+        text: "Real-time environment building and lighting in Unreal Engine 5.",
+        tools: "Unreal Engine 5",
+        videos: [
+          { id: "Lvy-njhXnuM", title: "Environment making in Unreal" },
+          { id: "gy-wCvC5YjQ", title: "Environment creation in Unreal" },
+        ],
+      },
+      {
+        heading: "VFX and 2D animation",
+        text: "Showreels from the Advanced Diploma in Animation and the Cosmos Maya traineeship: compositing, clean-up and shot finishing, plus hand-drawn 2D animation.",
+        tools: "Nuke, After Effects, Premiere Pro",
+        videos: [
+          { id: "yieXJihxZQQ", title: "VFX showreel" },
+          { id: "j6_PkQK-7M8", title: "2D animation showreel" },
+        ],
+      },
+      {
+        heading: "Earlier 3D in Maya and Blender",
+        text: "Where it started: props, product design, characters and interiors, modelled and shaded from scratch.",
+        tools: "Maya, Blender",
+        images: [
+        { src: "/media/archive/past/flask.webp", alt: "Potion flask, glass and liquid shading" },
+        { src: "/media/archive/past/duster.webp", alt: "Whiteboard duster, product design" },
+        { src: "/media/archive/past/duster-open.webp", alt: "Duster with marker storage, exploded view" },
+        { src: "/media/archive/past/blaster.webp", alt: "Sci-fi blaster" },
+        { src: "/media/archive/past/buggy.webp", alt: "Toy buggy" },
+        { src: "/media/archive/past/boxy.webp", alt: "Stylised tree and character" },
+        { src: "/media/archive/past/head.webp", alt: "Head sculpt" },
+        { src: "/media/archive/past/donut.webp", alt: "Donut" },
+        { src: "/media/archive/past/maya-room.webp", alt: "Living room interior in Maya" },
+        { src: "/media/archive/past/maya-buggy.webp", alt: "Buggy wireframe in Maya" },
+        ],
+      },
+      {
+        heading: "Branding: Tirthbhumi Farmers Produce Company",
+        text: "Logo explorations for a farmers' cooperative, from a figurative ploughman to a monogram growing out of the fields.",
+        images: [
+        { src: "/media/archive/past/tb-1.webp", alt: "Ploughman mark" },
+        { src: "/media/archive/past/tb-2.webp", alt: "Leaf monogram" },
+        { src: "/media/archive/past/tb-3.webp", alt: "Monogram held in a hand" },
+        { src: "/media/archive/past/tb-4.webp", alt: "Fields and sunrise" },
+        { src: "/media/archive/past/tb-5.webp", alt: "Final monogram with fields" },
+        ],
+      },
+      {
+        heading: "Information design",
+        text: "Step-by-step safety and hygiene posters in Hindi for a seed processing plant, drawn so workers can follow them without reading much.",
+        images: [
+        { src: "/media/archive/past/sop-hands.webp", alt: "Hand-washing instructions" },
+        { src: "/media/archive/past/sop-gown.webp", alt: "Gowning procedure" },
+        { src: "/media/archive/past/sop-1.webp", alt: "Seed loading steps" },
+        { src: "/media/archive/past/sop-2.webp", alt: "Cleaning section steps" },
+        ],
+      },
+      {
+        heading: "Graphic design and illustration",
+        text: "Early typography, packaging and illustration practice.",
+        tools: "Photoshop",
+        images: [
+        { src: "/media/archive/past/type-name.webp", alt: "Type study" },
+        { src: "/media/archive/past/illus-arch.webp", alt: "Flat illustration" },
+        { src: "/media/archive/past/pack-dieline.webp", alt: "Packaging dieline" },
+        { src: "/media/archive/past/logo-lotus.webp", alt: "Yoga studio mark" },
+        { src: "/media/archive/past/illus-desert.webp", alt: "Desert silhouette" },
+        { src: "/media/archive/past/type-spring.webp", alt: "Neon type" },
+        { src: "/media/archive/past/illus-anime.webp", alt: "Character illustration" },
+        { src: "/media/archive/past/pattern.webp", alt: "Pattern study" },
+        { src: "/media/archive/past/line-art.webp", alt: "Line portrait" },
+        { src: "/media/archive/past/type-circle.webp", alt: "Circular type" },
         ],
       },
     ],
@@ -384,12 +480,7 @@ export const projects: Project[] = [
     ],
     links: [
       { label: "Asset work on Behance", href: "https://www.behance.net/gallery/258634605/3d-Asset-Devolopment" },
-      { label: "Environment making in Unreal", href: "https://www.youtube.com/watch?v=Lvy-njhXnuM" },
-      { label: "Cinematic product animation", href: "https://www.youtube.com/watch?v=N268ooG3GeM" },
-      { label: "3D logo animation", href: "https://www.youtube.com/watch?v=01m8gYASdgk" },
-      { label: "BMW motion graphics", href: "https://www.youtube.com/watch?v=pDxBoqMOHVg" },
-      { label: "2D animation showreel (2023)", href: "https://www.youtube.com/watch?v=j6_PkQK-7M8" },
-      { label: "VFX showreel (2023)", href: "https://www.youtube.com/watch?v=yieXJihxZQQ" },
+      { label: "All videos on YouTube", href: "https://www.youtube.com/@manuj_exe/videos" },
     ],
     youtube: "XnWZcxA3qTI",
     color: "#9FB4C7",
