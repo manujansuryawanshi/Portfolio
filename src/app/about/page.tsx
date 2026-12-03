@@ -7,7 +7,7 @@ import { cx } from "@/ui/cx";
 import g from "@/ui/glass.module.css";
 import ContactButton from "@/ui/ContactButton";
 import { Reveal } from "../work/[slug]/CaseClient";
-import { FocusFrame } from "./AboutClient";
+import { PlayerCard } from "./AboutClient";
 import s from "./about.module.css";
 
 export const metadata: Metadata = {
@@ -78,7 +78,7 @@ export default function AboutPage() {
           </div>
         </div>
         <div className={s.heroPhoto}>
-          <FocusFrame src="/media/me/camera.webp" alt="Manujan framing a shot with a camera outdoors" />
+          <PlayerCard src="/media/me/camera.webp" alt="Manujan holding a camera outdoors" />
         </div>
       </header>
 

@@ -117,5 +117,6 @@ npx next start   # serve the production build
 
 ## Island markers
 
-- `src/world/Markers.tsx`: a bobbing triangle above every openable landmark (profile + projects). Visited ones turn small and dim. Tapping a marker opens it. Colour follows `--tint`.
+- `src/world/Markers.tsx`: the `indicator` model (websiteassets.blend, collection L_SunkenRefuge) floats and spins above every openable landmark. It is exported alone to `public/models/indicator.glb` and skipped in the island.glb export. Visited ones turn small and dim. Tapping one opens it.
+- About page hero: `PlayerCard` in `src/app/about/AboutClient.tsx`, a character-select card (tilt + holo sheen, tap to flip to "special moves").
 - The name badge (top left) links to `/about`.
