@@ -1,0 +1,111 @@
+{
+  "_note": "Single source for the CV. Used by the /cv page and by scripts/cv/build.mjs (PDF). Public data only: phone and referee contacts live in G:/IMDWork/portfolio/cv/private.json, outside the repo. **text** = bold.",
+  "updated": "December 2026",
+  "name": [
+    "Manujan Arun",
+    "Suryawanshi"
+  ],
+  "title": "XR Designer | 3D Generalist | Game Design",
+  "location": "Pune, India",
+  "email": "manujansuryawanshi@gmail.com",
+  "links": [
+    {
+      "label": "Website",
+      "url": "https://manujansportfolio.vercel.app"
+    },
+    {
+      "label": "Behance",
+      "url": "https://www.behance.net/manujsuryawanshi24"
+    },
+    {
+      "label": "YouTube",
+      "url": "https://youtube.com/@manuj_exe"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/manujansuryawanshi"
+    }
+  ],
+  "summary": "XR Designer, 3D Generalist and Game Designer bridging technical XR development with deep narrative storytelling. Designs and builds games and immersive experiences in Unity and Unreal Engine for Meta Quest, mobile AR and body-tracked stage play, and creates the 3D worlds behind them. Specialized in 6DoF and full-body interaction, low-poly asset optimization, and culturally grounded play.",
+  "skills": [
+    {
+      "group": "XR & Development",
+      "items": "Unity (C#), Unreal Engine (Blueprints), VR Development (Meta Quest 2 & 3), AR Foundation / ARCore, Pose Tracking (YOLOv8), Real-Time Rendering, 6DoF Mechanics."
+    },
+    {
+      "group": "3D & Environment",
+      "items": "Blender, Maya, Substance Painter, InstaMAT, BlenderKit, Low-Poly Modeling, Retopology, UV Mapping, Lighting, Texturing."
+    },
+    {
+      "group": "Game Design & Creative",
+      "items": "Game Design, Level & Puzzle Design, Interaction Design, Spatial Design, User Experience (UX), Figma, Photoshop, After Effects, Premiere Pro."
+    },
+    {
+      "group": "AI-Assisted Workflow",
+      "items": "Claude / Claude Code (gameplay systems, pose-tracking pipeline, debugging), Gemini (concept art, image generation, ideation)."
+    }
+  ],
+  "experience": [
+    {
+      "heading": "3D Asset Developer | T Plus Plus (T++) | July-Sept. 2026",
+      "text": "**Designed, modeled, and textured production-ready** 3D assets and environment props for real-time applications. **Executed retopology, UV unwrapping, and PBR texturing workflows**, maintaining strict polygon count budgets for engine optimization. **Integrated optimized assets into real-time pipelines,** ensuring smooth performance and visual fidelity across target hardware. **Collaborated with technical leads** to iterate on environment assets based on creative briefs and feedback."
+    },
+    {
+      "heading": "On-the-Job Trainee | Cosmos Maya | 2023",
+      "text": "**Collaborated on the production pipeline** for animated series, contributing directly to production and animation workflows. **Assisted in VFX shot finalization** using industry-standard tools and techniques. **Participated in team reviews** and implemented feedback to meet strict studio production quality standards."
+    }
+  ],
+  "projects": [
+    {
+      "slug": "torii-clash",
+      "heading": "Torii Clash (Unity 6 | YOLOv8-pose | Live Stage Game)",
+      "text": "**Designed and built a two-player fighting game played with the body** on a live stage, with webcam pose tracking in Unity's Inference Engine. **Modeled the arena and fighters in Blender** (BlenderKit materials). **AI-assisted:** Claude Code for gameplay systems, the pose pipeline and debugging; Gemini for concept art."
+    },
+    {
+      "slug": "stellar-exploration",
+      "heading": "Stellar Exploration (Unreal Engine 5 | PC & Mixed Reality | Meraki '26)",
+      "text": "**Built solo a story-driven astronomy simulation**: form a planet, observe nebulae and fly into a black hole. **Wrote spectrum-shifting shaders** and optimized Blueprints to hold 72+ FPS. **Exhibited at Meraki '26**, MIT Institute of Design."
+    },
+    {
+      "slug": "samudra-manthan",
+      "heading": "Samudra Manthan VR Experience (Unreal Engine | Meta Quest 2 & 3)",
+      "text": "**Developed a 6DoF VR experience** of Indian myth built on one embodied gesture: grab the serpent and pull. **Designed real-time lit scenes**, **optimized for standalone Quest**."
+    },
+    {
+      "slug": "sunken-refuge",
+      "heading": "Escape Room: Whispers of the Sunken Refuge (Unity | C# | VR)",
+      "text": "**Designed and developed a VR escape room** of four chambers. **Implemented puzzle logic** (interaction, triggers, sequences), guiding players with light, sound and water."
+    },
+    {
+      "slug": "tiny-tracks",
+      "heading": "Tiny Tracks AR & Warli Seasons (Unity | AR Foundation / ARCore | Android)",
+      "text": "**Tiny Tracks:** research-led AR toy-car racer for 90-second breaks, shown at the IMD design show. **Warli Seasons:** finish Warli paintings by finger; offline recognizer, about 86% accuracy."
+    },
+    {
+      "slug": "nebula",
+      "heading": "Nebula (Unity 6 | Figma | Meta Quest 3S & PC), with Shrishti Poi Anglo",
+      "text": "**Co-designed a walkable XR community and marketplace** for student work and studio showrooms, from research and Figma flows to a Unity build for VR and desktop."
+    }
+  ],
+  "freelance": [
+    {
+      "heading": "3D & Visualization",
+      "text": "Executed 2D logo design, Graphic design, 3D logo animation sequences, and 3D product visualization projects for independent clients."
+    }
+  ],
+  "education": [
+    {
+      "degree": "M.Des in Immersive Media Design",
+      "rest": "MIT Art, Design and Technology University, Pune (2027)"
+    },
+    {
+      "degree": "Bachelor of Arts (History)",
+      "rest": "Savitribai Phule Pune University (2024)"
+    },
+    {
+      "degree": "Advanced Diploma in Animation",
+      "rest": "Cosmos Maya (Grade: A+, 2023)"
+    }
+  ],
+  "referencesNote": "Available on request."
+}

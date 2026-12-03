@@ -83,7 +83,7 @@ export default function IslandExperience() {
 
       {(inWorld || phase === "drive") && <NameBadge />}
       {inWorld && <BottomNav />}
-      {phase === "hub" && !overlay && <GlassChip className={s.hint}>Drag to look around. Click anything. Double-click the boat to sail.</GlassChip>}
+      {phase === "hub" && !overlay && <GlassChip className={s.hint}>{compact ? "Drag to look around. Tap a glowing arrow to open a project." : "Drag to look around. Click a glowing arrow to open a project. Double-click the boat to sail."}</GlassChip>}
       <Presence show={phase === "drive"}><DriveHUD /></Presence>
 
       <Presence show={overlay === "profile"} className={s.overlayLeft}><ProfileCard /></Presence>

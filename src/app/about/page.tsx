@@ -12,7 +12,7 @@ import s from "./about.module.css";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Manujan Suryawanshi, immersive media designer in Pune: games and XR experiences you play with your whole body.",
+  description: "Manujan Suryawanshi, XR designer, 3D generalist and game designer in Pune: games and XR experiences you play with your whole body.",
 };
 
 const numbers = [
@@ -56,6 +56,7 @@ export default function AboutPage() {
       <nav className={cx(g.glass, s.capsule)} data-lg aria-label="Site">
         <GlassLink size="sm" href="/" className={s.capsuleBtn}>{Icon.island} Island</GlassLink>
         <GlassLink size="sm" href="/projects" className={s.capsuleBtn}>{Icon.grid} Projects</GlassLink>
+        <GlassLink size="sm" href="/cv" className={s.capsuleBtn}>{Icon.doc} CV</GlassLink>
       </nav>
 
       <header className={s.hero}>
@@ -63,7 +64,7 @@ export default function AboutPage() {
           <GlassChip className={s.kicker}><i className={s.dot} />About me</GlassChip>
           <h1 className={s.title}>I design worlds you play with your whole body.</h1>
           <p className={s.lede}>
-            Hi, I&rsquo;m Manujan, an immersive media designer in {pilot.location.split(",")[0]}. I make games and XR experiences where the controller is your
+            Hi, I&rsquo;m Manujan, an XR designer, 3D generalist and game designer in {pilot.location.split(",")[0]}. I make games and XR experiences where the controller is your
             hands, your arms or your whole body, and I build them myself in Unity and Unreal.
           </p>
           <p className={s.lede}>
@@ -73,6 +74,7 @@ export default function AboutPage() {
           <div className={s.heroActions}>
             <ContactButton size="md">{Icon.mail} Get in touch</ContactButton>
             <GlassLink href="/projects">See the work</GlassLink>
+            <GlassLink href="/cv">{Icon.doc} CV</GlassLink>
           </div>
         </div>
         <div className={s.heroPhoto}>

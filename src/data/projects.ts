@@ -399,7 +399,7 @@ export const projects: Project[] = [
 
 export const pilot = {
   name: "Manujan Suryawanshi",
-  role: "Immersive media designer",
+  role: "XR designer · 3D generalist · Game design",
   focus: "Games and interactive experiences, with XR development and 3D art behind them.",
   bio: "I design games and experiences people play with their whole body: in a headset, on a phone over a table, or in front of a stage camera. I studied history before design, so a lot of my work starts from Indian myth and craft. I am finishing an M.Des in Immersive Media Design at MIT-ADT, Pune (2027).",
   location: "Pune, India",

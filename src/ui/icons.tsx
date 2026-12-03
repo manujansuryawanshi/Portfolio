@@ -22,4 +22,6 @@ export const Icon = {
   boat: I(<><path d="M3 16l1.5 3.5h15L21 16z" /><path d="M12 3v12" /><path d="M12 4l6 9h-6" /><path d="M11 6l-5 7h5" /></>),
   sun: I(<><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>),
   moon: I(<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" />),
+  download: I(<><path d="M12 4v11" /><path d="M7 10.5l5 5 5-5" /><path d="M5 20h14" /></>),
+  doc: I(<><path d="M7 3h7l4 4v13a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z" /><path d="M14 3v4h4" /><path d="M9 12h6M9 16h6" /></>),
 };

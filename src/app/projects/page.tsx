@@ -28,6 +28,7 @@ export default function ProjectsPage() {
       <nav className={cx(g.glass, s.capsule)} data-lg aria-label="Site">
         <GlassLink size="sm" href="/" className={s.capsuleBtn}>{Icon.island} Back to the island</GlassLink>
         <GlassLink size="sm" href="/about" className={s.capsuleBtn}>{Icon.user} About me</GlassLink>
+        <GlassLink size="sm" href="/cv" className={s.capsuleBtn}>{Icon.doc} CV</GlassLink>
       </nav>
 
       <header className={s.head}>

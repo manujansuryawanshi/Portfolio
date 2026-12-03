@@ -2,6 +2,7 @@
 // Composite Liquid Glass screens. Each is self-contained and reads content from src/data.
 import { projects, pilot, getProject, type Project } from "@/data/projects";
 import { useEffect, useRef, useState, ViewTransition } from "react";
+import Link from "next/link";
 import { island, useIsland, TOTAL_DISCOVERABLE, type Quality, type TimeOfDay, type Toast, type GlassStyle, type ColorTheme } from "@/state/store";
 import {
   GlassButton, GlassChip, GlassIconButton, GlassLink, GlassPanel, GlassTabBar, GlassToggle, GlassSegmented,
@@ -21,14 +22,14 @@ const thumb = (p: Project) => {
 export function NameBadge() {
   const visited = useIsland((x) => x.visited.length);
   return (
-    <button data-lg className={cx(g.glass, s.badge)} onClick={() => island.set({ focus: null, phase: "hub", overlay: null })}
-      aria-label={`Back to the island overview. ${visited} of ${TOTAL_DISCOVERABLE} landmarks explored`}>
+    <Link href="/about" data-lg className={cx(g.glass, s.badge)}
+      aria-label={`About ${pilot.name}. ${visited} of ${TOTAL_DISCOVERABLE} landmarks explored`}>
       <span className={s.badgeAvatar} aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/media/me/portrait.webp" alt="" />
       </span>
       <span><strong>{pilot.name}</strong><span>{visited === 0 ? "Games and immersive experiences" : `${visited} of ${TOTAL_DISCOVERABLE} landmarks explored`}</span></span>
-    </button>
+    </Link>
   );
 }
 
@@ -139,7 +140,10 @@ export function ProfileCard({ className }: { className?: string }) {
       </div>
       <p className={s.bio}>{pilot.bio}</p>
       <div className={s.tools}>{pilot.tools.map((t) => <GlassChip key={t}>{t}</GlassChip>)}</div>
-      <GlassLink href="/about" variant="primary" className={s.aboutLink}>{Icon.user} More about me</GlassLink>
+      <div className={s.aboutLinks}>
+        <GlassLink href="/about" variant="primary">{Icon.user} More about me</GlassLink>
+        <GlassLink href="/cv">{Icon.doc} CV</GlassLink>
+      </div>
       <GlassGroup label="Contact">
         <GlassRow label="Email" hint={pilot.email}><GlassButton size="sm" variant="primary" onClick={() => island.set({ overlay: "contact" })}>{Icon.mail} Write</GlassButton></GlassRow>
         {pilot.links.map((l) => <GlassRow key={l.href} label={l.label}><GlassLink size="sm" href={l.href} external>Open {Icon.external}</GlassLink></GlassRow>)}

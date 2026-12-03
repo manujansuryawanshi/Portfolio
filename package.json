@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "cv": "node scripts/cv/build.mjs",
+    "cv:full": "node scripts/cv/build.mjs --private"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

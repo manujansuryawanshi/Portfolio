@@ -106,3 +106,16 @@ npx next start   # serve the production build
 ## Camera
 
 - Left drag orbits, right drag pans, wheel zooms. Two-finger touch zooms and pans. Pan is clamped to 45 units from the island centre (`PAN_LIMIT` in `CameraDirector.tsx`).
+
+## CV
+
+- One source: `src/data/cv.json` (public data only, `**text**` = bold). It feeds the `/cv` page and the PDF.
+- `npm run cv` rebuilds `public/Manujan_Suryawanshi_CV.pdf` (website copy: no phone, "References: Available on request").
+- `npm run cv:full` builds `../cv/Manujan_Suryawanshi_CV_full.pdf` with phone and referees from `../cv/private.json`. That folder is outside the repo; never copy it in.
+- The PDF layout (`scripts/cv/build.mjs`) copies the original Word CV: A4, 1 inch margins, Century Gothic name, Calibri 12 pt body, photo `public/media/me/cv-photo.jpg` top right. It needs Chrome or Edge installed (or `CHROME=<path>`). The script prints the page count: keep it at 2.
+- To update: edit cv.json, run both scripts, check the page count, commit, push.
+
+## Island markers
+
+- `src/world/Markers.tsx`: a bobbing triangle above every openable landmark (profile + projects). Visited ones turn small and dim. Tapping a marker opens it. Colour follows `--tint`.
+- The name badge (top left) links to `/about`.

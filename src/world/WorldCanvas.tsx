@@ -12,6 +12,7 @@ import Island from "./Island";
 import Water from "./Water";
 import CameraDirector from "./CameraDirector";
 import WorldPane from "./WorldPane";
+import Markers from "./Markers";
 import VRPanel from "./VRPanel";
 import Atmosphere from "./Atmosphere";
 import BoatDriver from "./BoatDriver";
@@ -79,6 +80,7 @@ export default function WorldCanvas({ xrStore }: { xrStore: ReturnType<typeof cr
         <Suspense fallback={null}>
           <Island />
           <WorldPane />
+          <Markers />
           <VRPanel />
         </Suspense>
         <LoadWatcher />

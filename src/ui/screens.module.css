@@ -3,6 +3,7 @@
   position: fixed; top: 1rem; left: 1rem; z-index: 40;
   display: flex; align-items: center; gap: 0.7rem; padding: 0.45rem 1rem 0.45rem 0.45rem;
   border-radius: var(--r-control); cursor: pointer; font: inherit; text-align: left;
+  color: inherit; text-decoration: none;
 }
 .badgeAvatar { position: relative; z-index: 1; flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; overflow: hidden; }
 .badgeAvatar img, .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
@@ -179,7 +180,8 @@
 .contactActions { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin: 0.9rem 0 0.8rem; }
 .contactLinks { display: flex; gap: 0.4rem; justify-content: center; flex-wrap: wrap; }
 
-.aboutLink { width: 100%; justify-content: center; margin: 0.2rem 0 1.1rem; }
+.aboutLinks { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; margin: 0.2rem 0 1.1rem; }
+.aboutLinks > * { justify-content: center; }
 
 /* ---------- touch scrolling ---------- */
 .pane, .paneScroll, .profile, .grid, .sheet, .settingsBody, .contact {
