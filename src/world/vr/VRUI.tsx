@@ -151,12 +151,16 @@ function VRMenu({ exit, sim = false }: { exit: () => void; sim?: boolean }) {
             <TabBar view={view} go={go} close={() => setOpen(false)} exit={exit} />
             <Container key={view + (slug ?? "")} flexGrow={1} flexShrink={1} flexDirection="column" overflow="scroll" gap={18} paddingRight={10}
               scrollbarColor={C.tint} scrollbarWidth={8} scrollbarBorderRadius={4}>
+              {/* one unconstrained column inside the scroll area: without it flex shrinks the wrapping rows
+                  (cards, chips) to zero height and they draw on top of each other */}
+              <Container flexDirection="column" gap={18} flexShrink={0} width="100%">
               {view === "island" && <IslandView sim={sim} openProject={openProject} close={() => setOpen(false)} />}
               {view === "projects" && <ProjectsView openProject={openProject} />}
               {view === "project" && slug && <ProjectView slug={slug} back={() => go("projects")} close={() => setOpen(false)} />}
               {view === "about" && <AboutView />}
               {view === "cv" && <CvView openProject={openProject} />}
               {view === "settings" && <SettingsView recentre={() => { place.current = true; }} />}
+              </Container>
             </Container>
           </Container>
         )}
