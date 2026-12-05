@@ -13,6 +13,7 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useIsland } from "@/state/store";
 import { registry, landmarkOf, landmarkAnchor } from "../registry";
+import { uiSound } from "../audio";
 
 export const VR_START = new THREE.Vector3(0, 5.45, 6); // the plaza in the middle of the island
 const SNAP = THREE.MathUtils.degToRad(30);
@@ -159,8 +160,8 @@ export default function VRLocomotion() {
     const menu = (e: Event) => e.preventDefault();
     const key = (e: KeyboardEvent) => {
       if (e.repeat) return;
-      if (e.key === "q" || e.key === "Q") turn(SNAP);
-      if (e.key === "e" || e.key === "E") turn(-SNAP);
+      if (e.key === "q" || e.key === "Q") { turn(SNAP); uiSound("toggle", { gain: 0.6 }); }
+      if (e.key === "e" || e.key === "E") { turn(-SNAP); uiSound("toggle", { gain: 0.6 }); }
     };
     el.addEventListener("mousedown", down);
     window.addEventListener("mouseup", up);
@@ -234,7 +235,7 @@ export default function VRLocomotion() {
         drawn = true;
       } else if (h.aiming) {
         h.aiming = false;
-        if (h.hit) landAt(h.hit);
+        if (h.hit) { landAt(h.hit); uiSound("whoosh", { gain: 0.5, rate: 1.3 }); }
         h.hit = null;
       }
       if (!drawn) arc.line.visible = arc.ring.visible = false;
@@ -250,7 +251,7 @@ export default function VRLocomotion() {
 
       // snap turn, once per flick
       if (!h.aiming) {
-        if (!h.turned && Math.abs(x) > 0.7 && Math.abs(x) > Math.abs(y)) { turn(x > 0 ? -SNAP : SNAP); h.turned = true; }
+        if (!h.turned && Math.abs(x) > 0.7 && Math.abs(x) > Math.abs(y)) { turn(x > 0 ? -SNAP : SNAP); uiSound("toggle", { gain: 0.6 }); h.turned = true; }
         else if (Math.abs(x) < 0.3) h.turned = false;
       }
 
@@ -267,7 +268,7 @@ export default function VRLocomotion() {
       } else if (h.aiming && y > -0.3) {
         // released: go
         h.aiming = false;
-        if (h.hit) landAt(h.hit);
+        if (h.hit) { landAt(h.hit); uiSound("whoosh", { gain: 0.5, rate: 1.3 }); }
         h.hit = null;
       }
     }

@@ -11,7 +11,7 @@ import {
 } from "@/ui/screens";
 import { GlassChip, Presence, glassClass as g } from "@/ui/Glass";
 import VRPreview from "@/ui/VRPreview";
-import { setSound } from "./audio";
+import { muteAmbience, setSound } from "./audio";
 
 const WorldCanvas = dynamic(() => import("./WorldCanvas"), { ssr: false });
 const xrStore = createXRStore({ emulate: false });
@@ -44,8 +44,9 @@ export default function IslandExperience() {
   }, [settings.motion]);
 
   useEffect(() => {
-    setSound(sound, { volume: settings.volume, ambience: settings.ambience, effects: settings.effects });
-  }, [sound, settings.volume, settings.ambience, settings.effects]);
+    setSound(sound, { volume: settings.volume, ambience: settings.ambience });
+  }, [sound, settings.volume, settings.ambience]);
+  useEffect(() => muteAmbience, []);
 
   // keyboard: Esc closes, arrows move between projects, Enter skips the intro (driving keys live in BoatDriver)
   useEffect(() => {

@@ -22,7 +22,8 @@ How the site is put together, and how to change it without breaking anything. Th
 | `src/world/Water.tsx` | Faceted animated sea shader (colours follow the time of day). |
 | `src/world/Atmosphere.tsx` | Day, sunset and night presets, plus Live (follows the time in Pune): sky, fog, sun or moon, water, glow, stars. |
 | `src/world/BoatDriver.tsx` | Sail the boat: double-click it, W A S D or arrows, Space to brake, Esc returns it to the dock. Shore and obstacle collision. |
-| `src/world/audio.ts` | Procedural ocean sound and click sounds (no audio files). |
+| `src/world/audio.ts` | Procedural ocean ambience (island only) and UI sound clips from `public/sounds` (`uiSound(name)`). |
+| `src/ui/UISounds.tsx` | Plays UI sounds for every page from one set of global listeners (taps, toggles, hover, sheets, camera trips, discoveries). |
 | `src/app/kit` | Living UI kit at `/kit`: every component in every state. |
 | `src/app/work/[slug]` | Full case-study page for each project. |
 | `src/app/projects` | Plain list view (also the no-WebGL fallback). |
@@ -77,6 +78,25 @@ Rules: the panel font (Inter MSDF) is ASCII only, so all copy goes through `clea
 ## Cursor
 
 `src/ui/Cursor.tsx` (mounted in the root layout) replaces the system pointer for mouse and trackpad users with a round liquid-glass cat (dark glass body with backdrop blur, iridescent rim, pastel glow at the bottom) that trails just below-right of the pointer, plus a tiny dot exactly on the pointer (the hotspot). The cat leans into motion and blinks. It grows and gets happy ^ ^ eyes over anything clickable (links, buttons, roles, `[data-cursor="hover"]`, and 3D landmarks, which set `body.style.cursor = "pointer"`) and squishes on press. Text fields keep the text caret. Touch devices never get it, it does not trail with reduced motion, and it hides while the mouse is locked (VR preview). The system pointer is hidden by `html.has-cursor` in `globals.css`, which is only added once the script runs.
+
+## Sound
+
+Ocean ambience is procedural (brown noise, low-pass, slow swell). Only the island page turns it on (`setSound`), and it fades out when you leave.
+
+UI sounds are short clips in `public/sounds`, played by `uiSound(name, { rate, gain })` in `audio.ts`. `CLIPS` sets where each hit starts, how long it plays (the files have silent tails) and how loud it sits. Every play checks the visitor's settings: sound on, click sounds on, volume. Clips decode with an `OfflineAudioContext` while the page is idle; the live context unlocks on the first press, so even the first click is heard.
+
+`src/ui/UISounds.tsx` (root layout) wires them, so buttons need no sound code:
+
+| Sound | When |
+|---|---|
+| tap | press on a link, button, label, summary, `[role=button]`, `[data-cursor=hover]`; also VR panel buttons; island props use it pitched per motion |
+| toggle | switches, radios, tabs, checkboxes; VR snap turn |
+| hover | the mouse reaches something clickable (DOM or 3D landmark), at most every 90 ms |
+| open / close | a sheet (overlay) opens or closes; the VR menu opens or closes |
+| whoosh | entering the island, camera flies to a project, VR teleport |
+| discover / reward | first visit to a landmark / every landmark found |
+
+Mute one element with `data-sound="off"`. Sources: `tap` is the wooden click from the owner's library; the rest are from Pixabay (Pixabay Content License, no attribution required): hover "UI Hover SFX" and close "UI Close SFX" (LitUpSubway), open "Menu_Beep_Accept_Soft" and toggle "Menu_Beep_Short_Snap" (liecio), discover "flower_pickup_positive", reward "bell1", whoosh "Whoosh3".
 
 ## Commands
 

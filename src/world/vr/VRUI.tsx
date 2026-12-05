@@ -16,6 +16,7 @@ import { projects, getProject, pilot, type Project } from "@/data/projects";
 import cv from "@/data/cv.json";
 import { island, useIsland, type TimeOfDay } from "@/state/store";
 import { vrNav } from "./VRLocomotion";
+import { uiSound } from "../audio";
 
 type View = "island" | "projects" | "project" | "about" | "cv" | "settings";
 
@@ -64,6 +65,9 @@ function VRMenu({ exit, sim = false }: { exit: () => void; sim?: boolean }) {
   const panel = useRef<THREE.Group>(null);
   const pill = useRef<THREE.Group>(null);
   const [open, setOpen] = useState(true);
+  // open / close sound when the menu toggles (not on first show)
+  const wasOpen = useRef(open);
+  useEffect(() => { if (wasOpen.current !== open) { wasOpen.current = open; uiSound(open ? "open" : "close"); } }, [open]);
   const [view, setView] = useState<View>("island");
   const [slug, setSlug] = useState<string | null>(null);
   const left = useXRInputSourceState("controller", "left");
@@ -175,7 +179,7 @@ function Button({ label, onClick, active, primary, small }: { label: string; onC
   const bg = primary ? C.warm : active ? C.tint : "#ffffff";
   return (
     <Container flexShrink={0} paddingX={small ? 18 : 22} paddingY={small ? 9 : 12} borderRadius={30} backgroundColor={rgba(bg, primary || active ? 1 : 0.12)} hover={{ backgroundColor: rgba(bg, primary || active ? 0.85 : 0.28) }}
-      active={{ backgroundColor: rgba(bg, 0.5) }} onClick={(e) => { e.stopPropagation(); onClick(); }}>
+      active={{ backgroundColor: rgba(bg, 0.5) }} onClick={(e) => { e.stopPropagation(); uiSound("tap"); onClick(); }}>
       <Text fontSize={small ? 20 : 23} fontWeight="medium" color={primary || active ? "#08262d" : C.text}>{clean(label)}</Text>
     </Container>
   );
@@ -261,7 +265,7 @@ function ProjectsView({ openProject }: { openProject: (s: string) => void }) {
         {projects.map((p) => (
           <Container key={p.slug} width={334} flexDirection="column" borderRadius={26} backgroundColor={rgba(C.card, 0.08)}
             hover={{ backgroundColor: rgba(C.card, 0.2) }} overflow="hidden" flexShrink={0}
-            onClick={(e) => { e.stopPropagation(); island.visit(p.slug); openProject(p.slug); }}>
+            onClick={(e) => { e.stopPropagation(); uiSound("tap"); island.visit(p.slug); openProject(p.slug); }}>
             <Image src={coverOf(p)} width="100%" height={188} objectFit="cover" />
             <Container flexDirection="column" padding={16} gap={6}>
               <Text fontSize={25} fontWeight="bold" color={C.text}>{clean(p.title)}</Text>
