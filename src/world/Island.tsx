@@ -22,6 +22,7 @@ const HOVERABLE = (slug: string) => OPENABLE(slug) || slug === "boat";
 
 // World orientation of the toy car at each track point: forward (+X) along the track, up (+Y) from the frames
 // Blender swept the track with (track_up, so the loop turns the car over); world up if the GLB has none.
+const Z_AXIS = new THREE.Vector3(0, 0, 1);
 const frameCache = new WeakMap<THREE.Vector3[], THREE.Quaternion[]>();
 function trackFrames(path: THREE.Vector3[], ups: THREE.Vector3[]) {
   const hit = frameCache.get(path); if (hit) return hit;
@@ -81,6 +82,8 @@ export default function Island() {
     const tt = registry.landmarks.get("tiny-tracks");
     const raw = tt?.userData?.track_path as number[][] | undefined;
     registry.trackPath = raw ? raw.map(fromBlender) : [];
+    registry.birds = [];
+    scene.traverse((o) => { if (/^(gull|duck|chicken)_\d+$/.test(o.name)) registry.birds.push(o); });
     const ups = tt?.userData?.track_up as number[][] | undefined;
     registry.trackUp = ups && ups.length === registry.trackPath.length ? ups.map(fromBlender) : [];
     registry.ready = true;
@@ -158,17 +161,20 @@ export default function Island() {
     const now = performance.now() / 1000;
     const rm = island.get().reducedMotion ? 0.15 : 1;
     const N = registry.named;
-    // gulls circle
-    for (let i = 0; i < 4; i++) {
-      const g = N.get(`gull_${i}`); if (!g) continue;
+    // birds (ducks, chickens, old gulls) circle above the island, flapping. Forward is +Z in a bird's own space,
+    // so wings flap about that axis on top of the pose they were modelled in.
+    registry.birds.forEach((g, i) => {
       const b = (g.userData.__home ??= g.position.clone()) as THREE.Vector3;
       const a = t * 0.25 * rm + i * 1.7;
       g.position.set(b.x + Math.cos(a) * 6, b.y + Math.sin(t * 1.3 + i) * 0.4, b.z + Math.sin(a) * 6);
       g.rotation.y = -a;
-      const wl = N.get(`gull_wing_l_${i}`), wr = N.get(`gull_wing_r_${i}`);
       const flap = Math.sin(t * 9 + i) * 0.35 * rm;
-      if (wl) wl.rotation.z = flap; if (wr) wr.rotation.z = -flap;
-    }
+      for (const [w, sgn] of [[N.get(`${g.name}_wing_l`) ?? N.get(`gull_wing_l_${i}`), 1], [N.get(`${g.name}_wing_r`) ?? N.get(`gull_wing_r_${i}`), -1]] as const) {
+        if (!w) continue;
+        const q0 = (w.userData.__q0 ??= w.quaternion.clone()) as THREE.Quaternion;
+        w.quaternion.setFromAxisAngle(Z_AXIS, flap * sgn).multiply(q0);
+      }
+    });
     // boat bob (position is driven by the camera director during the intro)
     const boat = N.get("boat");
     if (boat) {
@@ -190,7 +196,7 @@ export default function Island() {
       // orientation from the parallel-transported frames, so the car stays on the rails upside down in the loop
       tmp.q.slerpQuaternions(frames[i0], frames[i1], u);
       tmp.b.set(0, 1, 0).applyQuaternion(tmp.q);
-      tmp.a.lerpVectors(path[i0], path[i1], u).addScaledVector(tmp.b, 0.1);
+      tmp.a.lerpVectors(path[i0], path[i1], u).addScaledVector(tmp.b, 0.02); // car origin = wheel contact
       const parent = car.parent!; parent.updateWorldMatrix(true, false);
       car.position.copy(parent.worldToLocal(tmp.a));
       parent.getWorldQuaternion(tmp.p);

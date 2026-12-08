@@ -8,14 +8,15 @@ import * as THREE from "three";
 export type Registry = {
   landmarks: Map<string, THREE.Object3D>;       // slug -> root node
   emissive: Map<string, THREE.MeshStandardMaterial[]>; // EMIT_* name -> materials
-  named: Map<string, THREE.Object3D>;           // every node by name (gull_0, tt_car, ...)
+  named: Map<string, THREE.Object3D>;           // every node by name (duck_0, tt_car, ...)
   trackPath: THREE.Vector3[];                   // world-space points for the toy car
   trackUp: THREE.Vector3[];                     // the track's up direction at each point (turns over in the loop)
+  birds: THREE.Object3D[];                      // flying birds: duck_N, chicken_N (gull_N in older exports)
   ready: boolean;
 };
 
 export const registry: Registry = {
-  landmarks: new Map(), emissive: new Map(), named: new Map(), trackPath: [], trackUp: [], ready: false,
+  landmarks: new Map(), emissive: new Map(), named: new Map(), trackPath: [], trackUp: [], birds: [], ready: false,
 };
 
 /** Blender (x, y, z) Z-up -> three.js (x, z, -y) Y-up */
