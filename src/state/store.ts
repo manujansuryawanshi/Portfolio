@@ -16,6 +16,7 @@ export type GlassStyle = "liquid" | "frosted" | "opaque";
 export type ColorTheme = "seaglass" | "lavender" | "peach" | "butter" | "rose" | "sky";
 export type Quality = "low" | "medium" | "high";
 export type TimeOfDay = "live" | "day" | "sunset" | "night";
+export type Look = "painted" | "toon" | "classic";
 
 export type Settings = {
   quality: Quality;        // pixel ratio, shadows, post effects
@@ -29,12 +30,13 @@ export type Settings = {
   motion: "full" | "reduced";
   glass: GlassStyle;        // material for every glass surface
   theme: ColorTheme;        // pastel accent colour
+  look: Look;               // painted (toon + paint filter), toon (cel only), classic (PBR)
 };
 
 export const defaultSettings: Settings = {
   quality: "high", dof: true, dofStrength: 0, bloom: true,
   volume: 0.6, ambience: true, effects: true, timeOfDay: "live", motion: "full",
-  glass: "liquid", theme: "seaglass",
+  glass: "liquid", theme: "seaglass", look: "painted",
 };
 
 export type IslandState = {

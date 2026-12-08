@@ -11,6 +11,7 @@ import { Tooltip } from "@/ui/screens";
 import { registry, landmarkOf, reactorOf, fromBlender, landmarkAnchor } from "./registry";
 import { trigger, updateReactions } from "./reactions";
 import { atmos } from "./Atmosphere";
+import { applyLook, materialPair } from "./paint/paintMaterial";
 
 export const ISLAND_URL = "/models/island.glb";
 useGLTF.preload(ISLAND_URL, "/draco/");
@@ -18,10 +19,30 @@ useGLTF.preload(ISLAND_URL, "/draco/");
 const OPENABLE = (slug: string) => slug === "profile" || !!getProject(slug);
 const HOVERABLE = (slug: string) => OPENABLE(slug) || slug === "boat";
 
+// World orientation of the toy car at each track point: forward (+X) along the track, up (+Y) from the frames
+// Blender swept the track with (track_up, so the loop turns the car over); world up if the GLB has none.
+const frameCache = new WeakMap<THREE.Vector3[], THREE.Quaternion[]>();
+function trackFrames(path: THREE.Vector3[], ups: THREE.Vector3[]) {
+  const hit = frameCache.get(path); if (hit) return hit;
+  const n = path.length, out: THREE.Quaternion[] = [];
+  const up = new THREE.Vector3(), t = new THREE.Vector3(), side = new THREE.Vector3(), m = new THREE.Matrix4();
+  for (let k = 0; k < n; k++) {
+    t.subVectors(path[(k + 1) % n], path[(k - 1 + n) % n]).normalize();
+    up.copy(ups[k] ?? new THREE.Vector3(0, 1, 0));
+    side.crossVectors(t, up).normalize();
+    up.crossVectors(side, t).normalize();
+    m.makeBasis(t, up, side);
+    out.push(new THREE.Quaternion().setFromRotationMatrix(m));
+  }
+  frameCache.set(path, out);
+  return out;
+}
+
 export default function Island() {
   const { scene } = useGLTF(ISLAND_URL, "/draco/");
   const hovered = useIsland((s) => s.hovered);
   const phase = useIsland((s) => s.phase);
+  const look = useIsland((s) => s.settings.look);
   const speed = useRef({ car: 1, dancers: 1 });
   const carT = useRef(0);
 
@@ -39,22 +60,33 @@ export default function Island() {
         m.receiveShadow = true;
         const mats = Array.isArray(m.material) ? m.material : [m.material];
         for (const mat of mats as THREE.MeshStandardMaterial[]) {
-          if (mat.name?.startsWith("EMIT")) {
-            const list = registry.emissive.get(mat.name) ?? [];
-            if (!list.includes(mat)) list.push(mat);
-            registry.emissive.set(mat.name, list);
-          }
           if (mat.map) mat.map.anisotropy = 4;
         }
+      }
+    });
+    // painted look: every material gets a toon twin; glow pulses drive both versions
+    applyLook(scene, island.get().settings.look);
+    scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      const orig = m.userData.__origMat as THREE.Material | THREE.Material[];
+      for (const mat of Array.isArray(orig) ? orig : [orig]) {
+        if (!mat.name?.startsWith("EMIT")) continue;
+        const list = registry.emissive.get(mat.name) ?? [];
+        for (const v of materialPair(mat) as THREE.MeshStandardMaterial[]) if (!list.includes(v)) list.push(v);
+        registry.emissive.set(mat.name, list);
       }
     });
     const tt = registry.landmarks.get("tiny-tracks");
     const raw = tt?.userData?.track_path as number[][] | undefined;
     registry.trackPath = raw ? raw.map(fromBlender) : [];
+    const ups = tt?.userData?.track_up as number[][] | undefined;
+    registry.trackUp = ups && ups.length === registry.trackPath.length ? ups.map(fromBlender) : [];
     registry.ready = true;
   }, [scene]);
 
   useEffect(() => () => { document.body.style.cursor = ""; }, []);
+  useEffect(() => { applyLook(scene, look); }, [scene, look]);
 
   const interactive = phase === "hub" || phase === "focus";
 
@@ -115,7 +147,7 @@ export default function Island() {
   };
 
   // live world
-  const tmp = useMemo(() => ({ a: new THREE.Vector3(), b: new THREE.Vector3() }), []);
+  const tmp = useMemo(() => ({ a: new THREE.Vector3(), b: new THREE.Vector3(), q: new THREE.Quaternion(), p: new THREE.Quaternion() }), []);
   useFrame((state, dt) => {
     const t = state.clock.elapsedTime;
     const now = performance.now() / 1000;
@@ -147,11 +179,17 @@ export default function Island() {
     if (car && path.length > 2) {
       speed.current.car += (1 - speed.current.car) * dt * 0.5;
       carT.current = (carT.current + dt * 0.06 * speed.current.car * rm) % 1;
-      const f = carT.current * path.length; const i0 = Math.floor(f) % path.length; const i1 = (i0 + 1) % path.length; const i2 = (i0 + 2) % path.length;
-      tmp.a.lerpVectors(path[i0], path[i1], f - Math.floor(f)); tmp.a.y += 0.1;
+      const f = carT.current * path.length; const i0 = Math.floor(f) % path.length; const i1 = (i0 + 1) % path.length;
+      const frames = trackFrames(path, registry.trackUp);
+      const u = f - Math.floor(f);
+      // orientation from the parallel-transported frames, so the car stays on the rails upside down in the loop
+      tmp.q.slerpQuaternions(frames[i0], frames[i1], u);
+      tmp.b.set(0, 1, 0).applyQuaternion(tmp.q);
+      tmp.a.lerpVectors(path[i0], path[i1], u).addScaledVector(tmp.b, 0.1);
       const parent = car.parent!; parent.updateWorldMatrix(true, false);
-      car.position.copy(parent.worldToLocal(tmp.a.clone()));
-      tmp.b.copy(path[i2]); car.lookAt(tmp.b); car.rotateY(-Math.PI / 2);
+      car.position.copy(parent.worldToLocal(tmp.a));
+      parent.getWorldQuaternion(tmp.p);
+      car.quaternion.copy(tmp.p.invert().multiply(tmp.q));
     }
     // smoke puffs rise and loop
     for (let k = 0; k < 3; k++) {

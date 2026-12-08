@@ -10,11 +10,12 @@ export type Registry = {
   emissive: Map<string, THREE.MeshStandardMaterial[]>; // EMIT_* name -> materials
   named: Map<string, THREE.Object3D>;           // every node by name (gull_0, tt_car, ...)
   trackPath: THREE.Vector3[];                   // world-space points for the toy car
+  trackUp: THREE.Vector3[];                     // the track's up direction at each point (turns over in the loop)
   ready: boolean;
 };
 
 export const registry: Registry = {
-  landmarks: new Map(), emissive: new Map(), named: new Map(), trackPath: [], ready: false,
+  landmarks: new Map(), emissive: new Map(), named: new Map(), trackPath: [], trackUp: [], ready: false,
 };
 
 /** Blender (x, y, z) Z-up -> three.js (x, z, -y) Y-up */

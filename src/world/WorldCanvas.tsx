@@ -17,6 +17,7 @@ import VRUI from "./vr/VRUI";
 import VRLocomotion from "./vr/VRLocomotion";
 import Atmosphere from "./Atmosphere";
 import BoatDriver from "./BoatDriver";
+import { Kuwahara, InkPaper, Sketch } from "./paint/effects";
 
 const QUALITY = {
   low: { dpr: [1, 1] as [number, number], shadows: false, shadowMap: 1024, post: false, water: 70 },
@@ -38,13 +39,22 @@ function Post() {
   const sim = useIsland((s) => s.vrSim);  // and the desktop VR preview should look like the headset
   const st = useIsland((s) => s.settings);
   const compact = useIsland((s) => s.compact);
+  const reduced = useIsland((s) => s.reducedMotion);
   const q = QUALITY[st.quality];
   if (!q.post || inXR || sim) return null;
   const blur = 0.04 + st.dofStrength * 0.26;
   const night = resolveTimeOfDay(st.timeOfDay) === "night" ? 1 : 0;
+  const painted = st.look === "painted";
+  const inked = st.look !== "classic";
+  const hi = st.quality === "high" && !compact;
   return (
-    <EffectComposer multisampling={0}>
+    // key: the normal pass is created with the composer, so rebuild it when the look needs one
+    <EffectComposer multisampling={0} enableNormalPass={inked && hi} key={`${inked && hi}`}>
       {st.bloom ? <Bloom mipmapBlur intensity={0.55 + night * 0.7} luminanceThreshold={0.9 - night * 0.3} luminanceSmoothing={0.1} /> : <></>}
+      {painted ? <Kuwahara radius={hi ? 3 : 2} sharpness={0.6} /> : <></>}
+      {painted
+        ? <Sketch thickness={hi ? 1.4 : 1.1} hatch={night ? 0.45 : 1} paper={0.12} boil={reduced ? 0 : 1} />
+        : inked ? <InkPaper inkStrength={0.95} paper={0.04} grade={0.6} thickness={hi ? 1.5 : 1.1} /> : <></>}
       {st.dof && !compact ? <TiltShift2 blur={blur} /> : <></>}
       <Vignette offset={0.35} darkness={0.35} />
     </EffectComposer>

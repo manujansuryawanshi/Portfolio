@@ -3,7 +3,7 @@
 import { projects, pilot, getProject, type Project } from "@/data/projects";
 import { useEffect, useRef, useState, ViewTransition } from "react";
 import Link from "next/link";
-import { island, useIsland, TOTAL_DISCOVERABLE, type Quality, type TimeOfDay, type Toast, type GlassStyle, type ColorTheme } from "@/state/store";
+import { island, useIsland, TOTAL_DISCOVERABLE, type Quality, type TimeOfDay, type Toast, type GlassStyle, type ColorTheme, type Look } from "@/state/store";
 import {
   GlassButton, GlassChip, GlassIconButton, GlassLink, GlassPanel, GlassTabBar, GlassToggle, GlassSegmented,
   GlassSlider, GlassGroup, GlassRow, Icon, glassClass as g, cx,
@@ -283,6 +283,10 @@ export function SettingsPanel() {
           <GlassRow label="Quality" hint="Lower it if the island stutters">
             <GlassSegmented<Quality> label="Graphics quality" value={st.quality} onChange={(v) => set("quality", v)}
               options={[{ value: "low", label: "Low" }, { value: "medium", label: "Medium" }, { value: "high", label: "High" }]} />
+          </GlassRow>
+          <GlassRow label="Look" hint="Painted brushwork, flat toon, or the classic render">
+            <GlassSegmented<Look> label="Art style" value={st.look} onChange={(v) => set("look", v)}
+              options={[{ value: "painted", label: "Painted" }, { value: "toon", label: "Toon" }, { value: "classic", label: "Classic" }]} />
           </GlassRow>
           <GlassRow label="Depth of field" hint="Miniature tilt-shift blur">
             <GlassToggle label="Depth of field" checked={st.dof} onChange={(v) => set("dof", v)} />
