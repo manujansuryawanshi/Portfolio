@@ -80,6 +80,9 @@ The island has three looks. Painted is the default.
   - Wobbly ink lines come from depth silhouettes and creases.
   - On High, it also uses a normal pass to draw lines at sharp edges.
   - It adds a painterly grade (cool shadows, warm lights) and paper grain.
+- **VR (headset and the desktop VR preview):** there are no screen passes per eye, so the look moves into the materials (`applySketch` in `paintMaterial.ts`, called from `Island.tsx`).
+  - World-space pencil hatching in the shade, a faint pencil layer on lit sides, paper tooth and the same warm/cool grade (uniform `uHatch`, Painted only).
+  - Ink outlines from an inverted hull per opaque mesh, pushed out along smoothed normals with varying pen pressure (Painted and Toon). The hulls are built the first time VR starts, about 490 extra draw calls, hidden outside VR, and ignore raycasts.
 - **Low quality:** turns off all post effects. The toon materials still apply.
 - **Tuning:** the knobs are `paintUniforms` (brush, colour variation, stroke strength, band tints), and the props on `<Kuwahara>`, `<Sketch>` (ink, thickness, hatch, wash, paper, grade, boil) and `<InkPaper>` in `WorldCanvas.tsx`.
 

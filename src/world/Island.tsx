@@ -11,7 +11,8 @@ import { Tooltip } from "@/ui/screens";
 import { registry, landmarkOf, reactorOf, fromBlender, landmarkAnchor } from "./registry";
 import { trigger, updateReactions } from "./reactions";
 import { atmos } from "./Atmosphere";
-import { applyLook, materialPair } from "./paint/paintMaterial";
+import { applyLook, applySketch, materialPair } from "./paint/paintMaterial";
+import { useXR } from "@react-three/xr";
 
 export const ISLAND_URL = "/models/island.glb";
 useGLTF.preload(ISLAND_URL, "/draco/");
@@ -87,6 +88,10 @@ export default function Island() {
 
   useEffect(() => () => { document.body.style.cursor = ""; }, []);
   useEffect(() => { applyLook(scene, look); }, [scene, look]);
+  // VR (headset or desktop preview) has no screen passes: the hand-drawn look moves into the materials
+  const inXR = useXR((s) => !!s.session);
+  const vrSim = useIsland((s) => s.vrSim);
+  useEffect(() => { applySketch(scene, look, inXR || vrSim); }, [scene, look, inXR, vrSim]);
 
   const interactive = phase === "hub" || phase === "focus";
 
