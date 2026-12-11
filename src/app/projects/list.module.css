@@ -1,9 +1,9 @@
 .page { position: relative; min-height: 100vh; padding: 7rem 1.5rem 5rem; max-width: 82rem; margin: 0 auto; animation: pageIn 0.8s var(--spring-soft) both; }
-@keyframes pageIn { from { opacity: 0; filter: blur(12px); } }
+@keyframes pageIn { from { opacity: 0; } }
 
-.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(ellipse at 20% 0%, #1b7e93, transparent 55%), linear-gradient(160deg, #0f5b6c, #0a3442 55%, #072431); }
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: transparent; }
 .orbA, .orbB { position: absolute; border-radius: 50%; filter: blur(80px); mix-blend-mode: screen; }
-.orbA { width: 44vw; height: 44vw; right: -12vw; top: -10vw; background: radial-gradient(circle, #5ac8fa, transparent 65%); opacity: 0.45; animation: d1 28s ease-in-out infinite alternate; }
+.orbA { width: 44vw; height: 44vw; right: -12vw; top: -10vw; background: radial-gradient(circle, var(--tint), transparent 65%); opacity: 0.45; animation: d1 28s ease-in-out infinite alternate; }
 .orbB { width: 36vw; height: 36vw; left: -10vw; bottom: -12vw; background: radial-gradient(circle, #ffb547, transparent 65%); opacity: 0.25; animation: d2 34s ease-in-out infinite alternate; }
 @keyframes d1 { to { transform: translate(-10vw, 12vh) scale(1.1); } }
 @keyframes d2 { to { transform: translate(12vw, -8vh) scale(0.9); } }

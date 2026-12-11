@@ -18,7 +18,7 @@
 
 html {
   color: var(--white);
-  background: linear-gradient(180deg, #8fd6dc 0%, #2ec4c9 35%, #0e6e8c 100%) fixed;
+  background: #0c1114;
 }
 
 body { font-family: var(--font-body); font-size: var(--t-md); line-height: 1.55; -webkit-font-smoothing: antialiased; min-height: 100vh; }
@@ -58,3 +58,16 @@ html { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.28) transpa
 html.has-cursor, html.has-cursor * { cursor: none !important; }
 html.has-cursor input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
 html.has-cursor textarea, html.has-cursor [contenteditable="true"] { cursor: text !important; }
+
+/* Behind every page: the island, heavily frosted and slowly drifting, so no page ever shows a flat
+   colour at its edges. The image is 96 px wide: the blur hides that, and it costs under 1 KB. */
+.site-backdrop { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; background: #0c1114; }
+.site-backdrop i {
+  position: absolute; inset: -12%;
+  background: url(/media/island-blur.webp) center / cover;
+  filter: blur(40px) saturate(1.25) brightness(0.55);
+  animation: siteDrift 40s ease-in-out infinite alternate;
+}
+.site-backdrop::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.06), transparent 60%), linear-gradient(180deg, rgba(8,12,14,0.2), rgba(8,12,14,0.6)); }
+@keyframes siteDrift { from { transform: scale(1.05) translate(-2%, -1%); } to { transform: scale(1.15) translate(2%, 1.5%); } }
+@media (prefers-reduced-motion: reduce) { .site-backdrop i { animation: none; } }

@@ -47,6 +47,7 @@ export default async function CasePage(props: PageProps<"/work/[slug]">) {
       {/* atmosphere: the project's own key image, blurred, with drifting liquid light */}
       <div className={s.backdrop} aria-hidden>
         {poster && <div className={s.backdropImg} style={{ backgroundImage: `url(${poster})` }} />}
+        {lead?.kind === "video" && <video className={s.backdropVideo} src={lead.src} autoPlay muted loop playsInline preload="metadata" tabIndex={-1} />}
         <span className={cx(s.orb, s.orbA)} /><span className={cx(s.orb, s.orbB)} /><span className={cx(s.orb, s.orbC)} />
       </div>
 

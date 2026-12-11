@@ -12,12 +12,13 @@ export const metadata: Metadata = {
     "A living island portfolio. Every landmark is a project by Manujan Suryawanshi: body-tracked games, VR, AR and real-time 3D.",
 };
 
-export const viewport: Viewport = { themeColor: "#2ec4c9" };
+export const viewport: Viewport = { themeColor: "#0c1114" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={fontVariables}>
       <body>
+        <div className="site-backdrop" aria-hidden><i /></div>
         <LiquidGlassProvider />
         {children}
         <Cursor />

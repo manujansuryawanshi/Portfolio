@@ -109,7 +109,7 @@ The VR button opens a glass prompt. In a WebXR browser (Meta Quest Browser) "Ent
 
 **Moving (VRLocomotion.tsx).** Push either thumbstick forward: a curved arc shows the landing spot (cyan = can stand, red = water, walls or buildings). Let go to teleport. Flick left or right for a 30° snap turn around the head. Teleport targets are the island's own meshes: any surface facing mostly up that is not part of a landmark, so no collider set-up is needed in Blender. Tune `SPEED` (reach), `SNAP` (turn angle) and `VR_START` at the top of the file.
 
-**The site in 3D (VRUI.tsx).** HTML cannot render inside WebXR, so the site is rebuilt with @react-three/uikit (flexbox, scrolling, hover and ray clicks). The panel opens 1.5 m in front of the visitor and stays put. B or Y toggles it; when closed a small "Menu" pill floats below the view (for hand tracking). Tabs: Island (go to any landmark, back to the plaza), Projects, project detail (widgets, mechanic, sections, gallery, past work), About (player card stats and special moves), CV, Settings (time of day, sound, recentre) and Exit VR. Clicking a marker or landmark in the world opens that project here. Content comes from `projects.ts` and `cv.json`, so it never drifts from the website.
+**The site in 3D (VRUI.tsx).** HTML cannot render inside WebXR, so the site is rebuilt with @react-three/uikit (flexbox, scrolling, hover and ray clicks). The panel opens 1.5 m in front of the visitor and stays put. B or Y toggles it; when closed a small "Menu" pill floats below the view (for hand tracking). Tabs: Island (go to any landmark, back to the plaza), Projects, project detail (widgets, mechanic, sections, gallery, past work), About (player card stats and special moves), CV, Settings (time of day, sound, recentre) and Exit VR. Clicking a landmark in the world opens that project here. Content comes from `projects.ts` and `cv.json`, so it never drifts from the website.
 
 **VR preview without a headset.** The VR prompt has "Preview with mouse" (sets `store.vrSim`). It runs the same menu and teleport on a desktop: click the world to lock the mouse and look around, the white dot in the centre is the gaze pointer (click to select), hold the right mouse button to aim the arc and release to teleport, Q / E snap turn, M toggles the menu, Esc frees the mouse and a second Esc (or "Exit preview") leaves. How it works: `CameraDirector` is unmounted and `VRLocomotion` puts the camera 1.6 m above the origin (fov 70); `WorldCanvas` passes a custom `events.compute` that aims every pointer ray at the screen centre while `vrSim` is on, so all existing onClick and hover handlers work as gaze. HUD and dot: `src/ui/VRPreview.tsx`.
 
@@ -117,7 +117,7 @@ Rules: the panel font (Inter MSDF) is ASCII only, so all copy goes through `clea
 
 ## Cursor
 
-`src/ui/Cursor.tsx` (mounted in the root layout) replaces the system pointer for mouse and trackpad users with a round liquid-glass cat (dark glass body with backdrop blur, iridescent rim, pastel glow at the bottom) that trails just below-right of the pointer, plus a tiny dot exactly on the pointer (the hotspot). The cat leans into motion and blinks. It grows and gets happy ^ ^ eyes over anything clickable (links, buttons, roles, `[data-cursor="hover"]`, and 3D landmarks, which set `body.style.cursor = "pointer"`) and squishes on press. Text fields keep the text caret. Touch devices never get it, it does not trail with reduced motion, and it hides while the mouse is locked (VR preview). The system pointer is hidden by `html.has-cursor` in `globals.css`, which is only added once the script runs.
+`src/ui/Cursor.tsx` (mounted in the root layout) replaces the system pointer for mouse and trackpad users with a small liquid-glass circle (26 px, backdrop blur and saturation, bright rim) that trails the pointer, plus a tiny dot exactly on the pointer (the hotspot). The circle grows over anything clickable (links, buttons, roles, `[data-cursor="hover"]`, and 3D landmarks, which set `body.style.cursor = "pointer"`) and presses in on click. Text fields keep the text caret. Touch devices never get it, it does not trail with reduced motion, and it hides while the mouse is locked (VR preview). The system pointer is hidden by `html.has-cursor` in `globals.css`, which is only added once the script runs.
 
 ## Sound
 
@@ -190,6 +190,13 @@ npx next start   # serve the production build
 
 ## Island markers
 
-- `src/world/Markers.tsx`: the `indicator` model (websiteassets.blend, collection L_SunkenRefuge) floats and spins above every openable landmark. It is exported alone to `public/models/indicator.glb` and skipped in the island.glb export. Visited ones turn small and dim. Tapping one opens it.
+- Removed (Dec 2026): the floating indicators above landmarks are gone. `public/models/indicator.glb` is unused.
 - About page hero: `PlayerCard` in `src/app/about/AboutClient.tsx`, a character-select card (tilt + holo sheen, tap to flip to "special moves").
 - The name badge (top left) links to `/about`.
+
+## Page backdrops and Opaque style
+
+- Every page sits on `.site-backdrop` (root layout, `globals.css`): a 96 px island image, blurred, slowly drifting. No page shows a flat colour at its edges. Case pages add their own lead video on top, drawn at a quarter size and scaled up so the blur stays cheap.
+- Page entrances fade opacity only. A filter or transform on `.page` would make its fixed backdrop size itself to the page column.
+- Settings > Glass > Opaque is dark newsprint: a 4 px dot-matrix halftone, paper noise and warm off-white ink.
+- Prominent (`.primary`) buttons always get a solid tint fill, whatever the glass style, so their dark ink stays readable.

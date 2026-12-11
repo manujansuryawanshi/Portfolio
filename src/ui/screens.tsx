@@ -415,7 +415,7 @@ export function ContactSheet({ onClose }: { onClose: () => void }) {
 const GLASS_HINT: Record<GlassStyle, string> = {
   liquid: "Clear, light-bending glass",
   frosted: "Soft, milky, heavily blurred",
-  opaque: "Solid panels, easiest to read",
+  opaque: "Printed newsprint, easiest to read",
 };
 const THEMES: { id: ColorTheme; label: string; color: string }[] = [
   { id: "seaglass", label: "Sea glass", color: "#a6e8cf" },

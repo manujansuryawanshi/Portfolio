@@ -1,14 +1,17 @@
 /* ================= Case study: Liquid Glass ================= */
 .page { position: relative; min-height: 100vh; padding: 6.5rem 1.5rem 6rem; overflow-x: clip; color: var(--label); animation: pageIn 0.8s var(--spring-soft) both; }
-@keyframes pageIn { from { opacity: 0; filter: blur(12px); transform: scale(1.02); } }
+@keyframes pageIn { from { opacity: 0; } }
 
 /* ---------- atmosphere ---------- */
-.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(160deg, #0d4a5c, #0a2f3d 60%, #071f2a); }
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #0c1114; }
+/* live backdrop: the project's own loop, drawn at a quarter size then scaled up, so the blur is cheap */
+.backdropVideo { position: absolute; left: 0; top: 0; width: 25vw; height: 25vh; object-fit: cover; transform-origin: 0 0; transform: scale(4.4) translate(-6%, -6%); filter: blur(10px) saturate(1.35) brightness(0.6); }
+@media (prefers-reduced-motion: reduce) { .backdropVideo { display: none; } }
 .backdropImg { position: absolute; inset: -8%; background-size: cover; background-position: center; filter: blur(48px) saturate(140%) brightness(0.62); transform: scale(1.1); }
 .backdrop::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.08), transparent 60%), linear-gradient(180deg, rgba(4,20,28,0.15), rgba(4,20,28,0.55)); }
 .orb { position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.55; mix-blend-mode: screen; will-change: transform; }
 .orbA { width: 46vw; height: 46vw; left: -10vw; top: -12vw; background: radial-gradient(circle, var(--accent), transparent 65%); animation: drift1 26s ease-in-out infinite alternate; }
-.orbB { width: 38vw; height: 38vw; right: -8vw; top: 20vh; background: radial-gradient(circle, #5ac8fa, transparent 65%); animation: drift2 32s ease-in-out infinite alternate; opacity: 0.4; }
+.orbB { width: 38vw; height: 38vw; right: -8vw; top: 20vh; background: radial-gradient(circle, var(--tint), transparent 65%); animation: drift2 32s ease-in-out infinite alternate; opacity: 0.4; }
 .orbC { width: 30vw; height: 30vw; left: 30vw; bottom: -10vw; background: radial-gradient(circle, #ffffff, transparent 65%); animation: drift1 38s ease-in-out infinite alternate-reverse; opacity: 0.18; }
 @keyframes drift1 { to { transform: translate(12vw, 10vh) scale(1.15); } }
 @keyframes drift2 { to { transform: translate(-10vw, -8vh) scale(0.9); } }

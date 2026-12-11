@@ -1,14 +1,14 @@
 /* About page: photo-led hero with a focus-pulling viewfinder, then numbers, principles, path, toolkit. */
 .page { --accent: var(--tint); position: relative; min-height: 100vh; padding: 7rem 1.5rem 6rem; max-width: 80rem; margin: 0 auto; color: var(--label); overflow-x: clip; animation: pageIn 0.8s var(--spring-soft) both; }
-@keyframes pageIn { from { opacity: 0; filter: blur(12px); } }
+@keyframes pageIn { from { opacity: 0; } }
 
 /* atmosphere: the photo itself, blurred, plus drifting tinted light */
-.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(160deg, #0d4a5c, #0a2f3d 60%, #071f2a); }
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #0c1114; }
 .backdropImg { position: absolute; inset: -8%; background: url(/media/me/camera.webp) center 30% / cover; filter: blur(56px) saturate(150%) brightness(0.55); transform: scale(1.1); }
 .backdrop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4,20,28,0.1), rgba(4,20,28,0.55)); }
 .orb { position: absolute; border-radius: 50%; filter: blur(80px); mix-blend-mode: screen; }
 .orbA { width: 44vw; height: 44vw; right: -10vw; top: -12vw; background: radial-gradient(circle, var(--tint), transparent 65%); opacity: 0.5; animation: d1 28s ease-in-out infinite alternate; }
-.orbB { width: 34vw; height: 34vw; left: -10vw; bottom: -10vw; background: radial-gradient(circle, #5ac8fa, transparent 65%); opacity: 0.3; animation: d2 34s ease-in-out infinite alternate; }
+.orbB { width: 34vw; height: 34vw; left: -10vw; bottom: -10vw; background: radial-gradient(circle, var(--tint), transparent 65%); opacity: 0.3; animation: d2 34s ease-in-out infinite alternate; }
 @keyframes d1 { to { transform: translate(-10vw, 12vh) scale(1.1); } }
 @keyframes d2 { to { transform: translate(12vw, -8vh) scale(0.9); } }
 
