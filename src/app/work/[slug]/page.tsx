@@ -63,6 +63,13 @@ export default async function CasePage(props: PageProps<"/work/[slug]">) {
       <header className={s.hero}>
         <div className={s.heroText}>
           <GlassChip className={s.kindChip}><i className={s.dot} />{p.kind}</GlassChip>
+          {p.shownAt && (
+            <a href="#shown" className={s.shownBadge}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p.shownAt.logo.src} alt={p.shownAt.logo.alt} />
+              <span>{p.shownAt.badge} · {p.shownAt.event}</span>
+            </a>
+          )}
           <h1 className={s.title} style={heroTitleStyle(p.slug, 3.2, 7, 6.8)}>{p.title}</h1>
           <p className={s.lede}>{p.summary}</p>
           <div className={s.heroActions}>
@@ -125,6 +132,23 @@ export default async function CasePage(props: PageProps<"/work/[slug]">) {
               {sec.body.map((b, j) => <p key={j}>{b}</p>)}
             </Reveal>
           ))}
+
+          {p.shownAt && (
+            <Reveal className={cx(g.glass, g.regular, s.section, s.shown)}>
+              <div id="shown" className={s.shownHead}>
+                <a href={p.shownAt.href} target="_blank" rel="noreferrer" className={s.shownLogo}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.shownAt.logo.src} alt={p.shownAt.logo.alt} />
+                </a>
+                <div>
+                  <h2>{p.shownAt.event}</h2>
+                  <p className={s.shownMeta}>{p.shownAt.place} · {p.shownAt.date}</p>
+                </div>
+              </div>
+              <p>{p.shownAt.text}</p>
+              <Gallery items={p.shownAt.images.map((im) => ({ kind: "image" as const, ...im }))} />
+            </Reveal>
+          )}
 
           {p.note && <Reveal className={s.note}>{p.note}</Reveal>}
         </article>

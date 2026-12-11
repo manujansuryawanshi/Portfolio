@@ -43,12 +43,33 @@ export type Project = {
   links?: { label: string; href: string }[];
   youtube?: string; // video id of the full-length video, embedded on the case page
   archive?: ArchiveGroup[]; // past-work groups (videos + images), shown under the story
+  shownAt?: ShownAt; // a festival or show where the project was played in public
   note?: string;
   color: string; // station accent
   shape: StationShape;
 };
 
+export type ShownAt = {
+  badge: string; // hero badge text, e.g. "Played live"
+  event: string;
+  date: string;
+  place: string;
+  logo: { src: string; alt: string };
+  href: string;
+  text: string;
+  images: { src: string; alt: string }[];
+};
+
 const m = (slug: string, file: string) => `/media/${slug}/${file}`;
+
+// Animators Guild India Fest. Logo from animatorsguild.com.
+const AGIF = {
+  event: "AGIF Fest 2026",
+  date: "4–5 Dec 2026",
+  place: "Mumbai",
+  logo: { src: "/media/agif/animators-guild-india.png", alt: "Animators Guild India" },
+  href: "https://animatorsguild.com/",
+};
 
 export const projects: Project[] = [
   {
@@ -97,6 +118,17 @@ export const projects: Project[] = [
       { kind: "image", src: m("torii", "arena.webp"), alt: "Sumo dohyo arena concept" },
       { kind: "image", src: m("torii", "chibi.webp"), alt: "Fighter character lineup" },
     ],
+    shownAt: {
+      ...AGIF,
+      badge: "Played live",
+      text: "Played live at the Animators Guild India Fest in Mumbai on 4 December 2026. The setup was a projector stage, two webcams and a laptop. Volunteers walked out of the crowd and fought. The game was built and shipped in nine working days.",
+      images: [
+        { src: m("torii", "agif-fight.webp"), alt: "Two players fighting on the Western stage at AGIF Fest" },
+        { src: m("torii", "agif-stage.webp"), alt: "Players facing the projector stage at AGIF Fest" },
+        { src: m("torii", "agif-crowd.webp"), alt: "Torii Clash running on the big screen at AGIF Fest" },
+        { src: m("torii", "agif-booth.webp"), alt: "Manujan at the Animators Guild India Fest wall" },
+      ],
+    },
     color: "#FF4D5E",
     shape: "torii",
   },
@@ -170,10 +202,19 @@ export const projects: Project[] = [
       {
         heading: "Shown in public",
         body: [
-          "The app was demoed at the IMD design show, where visitors raced on tablets placed on a table.",
+          "The game was tested in three places: with young players outside a toy shop in Pune, at the IMD foyer display where visitors raced on tablets without instructions, and at AGIF Fest in Mumbai.",
         ],
       },
     ],
+    shownAt: {
+      ...AGIF,
+      badge: "Shown at",
+      text: "Shown at the Animators Guild India Fest in Mumbai, December 2026. Visitors picked up the tablet and raced on the table with no instructions.",
+      images: [
+        { src: m("tinytracks", "agif-demo.webp"), alt: "Visitors trying Tiny Tracks AR on a tablet at AGIF Fest" },
+        { src: m("tinytracks", "agif-highfive.webp"), alt: "A high-five after a race at AGIF Fest" },
+      ],
+    },
     media: [
       { kind: "video", src: m("tinytracks", "loop-a.mp4"), poster: m("tinytracks", "loop-a.webp"), alt: "AR race on a table" },
       { kind: "video", src: m("tinytracks", "loop-b.mp4"), poster: m("tinytracks", "loop-b.webp"), alt: "Drifting through a loop" },
