@@ -11,7 +11,9 @@ export default function WorldPane() {
   const focus = useIsland((s) => s.focus);
   const phase = useIsland((s) => s.phase);
   const compact = useIsland((s) => s.compact);
-  const open = phase === "focus" && !!focus && focus !== "profile" && !compact;
+  // the VR preview shows projects on its own 3D panel, so the desktop pane stays out of the way
+  const vrSim = useIsland((s) => s.vrSim);
+  const open = phase === "focus" && !!focus && focus !== "profile" && !compact && !vrSim;
   const [slug, setSlug] = useState<string | null>(open ? focus : null);
   const [closing, setClosing] = useState(false);
 

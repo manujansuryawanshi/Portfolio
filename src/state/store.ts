@@ -96,6 +96,9 @@ export const island = {
   },
   dismiss(id: number) { island.set({ toasts: state.toasts.filter((x) => x.id !== id) }); },
   close() { island.set({ focus: null, phase: "hub" }); },
+  /** leave the desktop VR preview: always land back in the plain hub view, never on a landmark that
+      was opened inside the preview (that left the camera framing it with the orbit controls locked) */
+  exitVRPreview() { island.set({ vrSim: false, phase: "hub", focus: null, overlay: null, hovered: null }); },
   setting<K extends keyof Settings>(k: K, v: Settings[K]) {
     const settings = { ...state.settings, [k]: v };
     island.set({ settings });

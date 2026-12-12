@@ -26,15 +26,33 @@ function clean(s: string) {
   return s.replace(/\*\*/g, "").replace(/[’‘“”–—·→…× ]/g, (c) => MAP[c] ?? "").normalize("NFD").replace(/[^\x20-\x7e\n]/g, "");
 }
 
-// glass palette (matches the site's seaglass theme)
-const C = {
-  glass: new THREE.Color("#0f2a33"),
-  card: new THREE.Color("#ffffff"),
-  tint: "#7ff3ff",
-  text: "#ffffff",
-  dim: "#b9d6dd",
-  warm: "#ffb547",
+// Palette: follows the site's own settings, the glass style (Opaque is printed newsprint, Liquid and
+// Frosted are dark glass) and the colour theme (accent + the ink that sits on it). Values mirror
+// src/ui/tokens.css and the print style in glass.module.css. Set by VRUI before the menu renders.
+const THEMES: Record<string, [string, string]> = {
+  marigold: ["#ffc46b", "#3a2203"], seaglass: ["#a6e8cf", "#0f3a2c"], lavender: ["#cdbdff", "#2a1d55"],
+  peach: ["#ffcbb0", "#4a2410"], butter: ["#f5e3a3", "#3d3208"], rose: ["#f6bccb", "#4a1626"],
 };
+const C = {
+  glass: new THREE.Color("#1d1c19"), // panel fill
+  glassA: 0.98,
+  edge: "#0b0a09",                   // keyline round the panel
+  card: new THREE.Color("#f1ece1"),  // light cards sit on the panel at low alpha
+  tint: "#ffc46b",                   // accent
+  ink: "#3a2203",                    // text on the accent
+  text: "#f1ece1",
+  dim: "#cfc8ba",
+  warm: "#ffc46b",
+};
+function applyPalette(glass: string, theme: string) {
+  const [tint, ink] = THEMES[theme] ?? THEMES.marigold;
+  C.tint = tint; C.warm = tint; C.ink = ink;
+  if (glass === "opaque") {
+    C.glass.set("#1d1c19"); C.glassA = 0.98; C.edge = "#0b0a09"; C.card.set("#f1ece1"); C.text = "#f1ece1"; C.dim = "#cfc8ba";
+  } else {
+    C.glass.set("#1a2126"); C.glassA = 0.9; C.edge = "#e9eef0"; C.card.set("#ffffff"); C.text = "#f6f3ee"; C.dim = "#cdd5d8";
+  }
+}
 
 /** colour with alpha, as uikit wants it: [r, g, b, a] */
 const rgba = (c: THREE.ColorRepresentation, a: number): [number, number, number, number] => { const k = new THREE.Color(c); return [k.r, k.g, k.b, a]; };
@@ -52,8 +70,11 @@ const coverOf = (p: Project) => {
 export default function VRUI() {
   const session = useXR((s) => s.session);
   const sim = useIsland((s) => s.vrSim);
+  const glass = useIsland((s) => s.settings.glass);
+  const theme = useIsland((s) => s.settings.theme);
+  applyPalette(glass, theme);
   if (session) return <VRMenu key={sessionId(session)} exit={() => session.end()} />;
-  if (sim) return <VRMenu key="sim" sim exit={() => island.set({ vrSim: false })} />;
+  if (sim) return <VRMenu key="sim" sim exit={() => island.exitVRPreview()} />;
   return null;
 }
 const ids = new WeakMap<XRSession, number>();
@@ -88,6 +109,8 @@ function VRMenu({ exit, sim = false }: { exit: () => void; sim?: boolean }) {
       if (f === "profile") setView("about");
       else { setSlug(f); setView("project"); }
       setOpen(true); place.current = true;
+      // hand focus back so clicking the same landmark again reopens the panel in front of you
+      queueMicrotask(() => { last = null; island.set({ focus: null, phase: "hub" }); });
     });
   }, []);
 
@@ -113,11 +136,12 @@ function VRMenu({ exit, sim = false }: { exit: () => void; sim?: boolean }) {
     if (t.dir.lengthSq() < 1e-4) t.dir.set(0, 0, -1);
     t.dir.normalize();
 
-    // panel: placed 1.5 m in front of your eyes when it opens (stays put so you can look around it)
+    // panel: placed 1.3 m in front of your eyes when it opens, a touch below eye level, so the 1.65 m
+    // panel fills a comfortable part of the view and reads easily (stays put so you can look around it)
     const g = panel.current;
     if (g && place.current) {
-      g.position.copy(t.head).addScaledVector(t.dir, 1.5);
-      g.position.y = t.head.y - 0.05;
+      g.position.copy(t.head).addScaledVector(t.dir, 1.3);
+      g.position.y = t.head.y - 0.08;
       t.q.set(t.head.x, g.position.y, t.head.z);
       g.lookAt(t.q);
       place.current = false;
@@ -140,8 +164,8 @@ function VRMenu({ exit, sim = false }: { exit: () => void; sim?: boolean }) {
     <>
       <group ref={pill} visible={!open}>
         {!open && (
-          <Container pixelSize={PX} depthTest={false} renderOrder={10} paddingX={34} paddingY={16} borderRadius={40} backgroundColor={rgba(C.glass, 0.85)}
-            borderWidth={2} borderColor={C.tint} hover={{ backgroundColor: "#1d4f5c" }}
+          <Container pixelSize={PX} depthTest={false} renderOrder={10} paddingX={34} paddingY={16} borderRadius={40} backgroundColor={rgba(C.glass, C.glassA)}
+            borderWidth={3} borderColor={C.tint} hover={{ backgroundColor: rgba(C.tint, 0.25) }}
             onClick={() => { place.current = true; setOpen(true); }}>
             <Text fontSize={28} fontWeight="bold" color={C.text}>Menu</Text>
           </Container>
@@ -151,7 +175,7 @@ function VRMenu({ exit, sim = false }: { exit: () => void; sim?: boolean }) {
       <group ref={panel} visible={open}>
         {open && (
           <Container pixelSize={PX} depthTest={false} renderOrder={10} width={W} height={H} flexDirection="column" padding={26} gap={18}
-            borderRadius={44} backgroundColor={rgba(C.glass, 0.94)} borderWidth={2} borderColor={rgba("#9fe9f2", 0.5)}>
+            borderRadius={44} backgroundColor={rgba(C.glass, C.glassA)} borderWidth={3} borderColor={rgba(C.edge, 0.85)}>
             <TabBar view={view} go={go} close={() => setOpen(false)} exit={exit} />
             <Container key={view + (slug ?? "")} flexGrow={1} flexShrink={1} flexDirection="column" overflow="scroll" gap={18} paddingRight={10}
               scrollbarColor={C.tint} scrollbarWidth={8} scrollbarBorderRadius={4}>
@@ -176,11 +200,11 @@ function VRMenu({ exit, sim = false }: { exit: () => void; sim?: boolean }) {
 /* ---------- building blocks ---------- */
 
 function Button({ label, onClick, active, primary, small }: { label: string; onClick: () => void; active?: boolean; primary?: boolean; small?: boolean }) {
-  const bg = primary ? C.warm : active ? C.tint : "#ffffff";
+  const bg = primary ? C.warm : active ? C.tint : C.card;
   return (
     <Container flexShrink={0} paddingX={small ? 18 : 22} paddingY={small ? 9 : 12} borderRadius={30} backgroundColor={rgba(bg, primary || active ? 1 : 0.12)} hover={{ backgroundColor: rgba(bg, primary || active ? 0.85 : 0.28) }}
       active={{ backgroundColor: rgba(bg, 0.5) }} onClick={(e) => { e.stopPropagation(); uiSound("tap"); onClick(); }}>
-      <Text fontSize={small ? 20 : 23} fontWeight="medium" color={primary || active ? "#08262d" : C.text}>{clean(label)}</Text>
+      <Text fontSize={small ? 20 : 23} fontWeight="medium" color={primary || active ? C.ink : C.text}>{clean(label)}</Text>
     </Container>
   );
 }
@@ -356,7 +380,7 @@ function AboutView() {
           {stats.map((s) => (
             <Container key={s.label} flexDirection="column" gap={4}>
               <Text fontSize={17} color={C.dim}>{s.label}</Text>
-              <Container height={10} borderRadius={5} backgroundColor={rgba("#ffffff", 0.15)}>
+              <Container height={10} borderRadius={5} backgroundColor={rgba(C.card, 0.15)}>
                 <Container width={`${s.value}%`} height={10} borderRadius={5} backgroundColor={C.tint} />
               </Container>
             </Container>
@@ -376,7 +400,7 @@ function AboutView() {
         {moves.map((m) => (
           <Card key={m.key} width={498} flexDirection="row" gap={16} alignItems="center">
             <Container width={56} height={56} borderRadius={28} backgroundColor={C.tint} alignItems="center" justifyContent="center" flexShrink={0}>
-              <Text fontSize={28} fontWeight="bold" color="#08262d">{m.key}</Text>
+              <Text fontSize={28} fontWeight="bold" color={C.ink}>{m.key}</Text>
             </Container>
             <Container flexDirection="column" gap={4} flexShrink={1}>
               <Text fontSize={23} fontWeight="bold" color={C.text}>{m.name}</Text>
@@ -388,7 +412,7 @@ function AboutView() {
       <H2>Tools</H2>
       <Container flexDirection="row" flexWrap="wrap" gap={10}>
         {pilot.tools.map((t) => (
-          <Container key={t} paddingX={18} paddingY={9} borderRadius={22} backgroundColor={rgba("#ffffff", 0.1)}>
+          <Container key={t} paddingX={18} paddingY={9} borderRadius={22} backgroundColor={rgba(C.card, 0.1)}>
             <Text fontSize={20} color={C.text}>{clean(t)}</Text>
           </Container>
         ))}

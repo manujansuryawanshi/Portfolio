@@ -143,7 +143,9 @@ export default function VRLocomotion() {
   useEffect(() => {
     if (!sim || session) return;
     const el = gl.domElement;
-    const saved = { fov: camera.fov, near: camera.near };
+    // restore the desktop lens on exit. Never capture it from a camera that is already in preview
+    // mode (if this effect re-runs mid-preview it would "save" the VR lens and keep it after exit).
+    const saved = camera.fov === 70 ? { fov: 32, near: 0.5 } : { fov: camera.fov, near: camera.near };
     camera.fov = 70; camera.near = 0.05; camera.updateProjectionMatrix();
     const locked = () => document.pointerLockElement === el;
     const move = (e: MouseEvent) => {
