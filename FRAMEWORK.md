@@ -136,7 +136,7 @@ UI sounds are short clips in `public/sounds`, played by `uiSound(name, { rate, g
 | whoosh | entering the island, camera flies to a project, VR teleport |
 | discover / reward | first visit to a landmark / every landmark found |
 
-Mute one element with `data-sound="off"`. Sources: `tap` is the wooden click from the owner's library; the rest are from Pixabay (Pixabay Content License, no attribution required): hover "UI Hover SFX" and close "UI Close SFX" (LitUpSubway), open "Menu_Beep_Accept_Soft" and toggle "Menu_Beep_Short_Snap" (liecio), discover "flower_pickup_positive", reward "bell1", whoosh "Whoosh3".
+Mute one element with `data-sound="off"`. Sources: `tap` is the wooden click from the owner's library; the rest are from Pixabay (Pixabay Content License, no attribution required): hover "UI Hover SFX" and close "UI Close SFX" (LitUpSubway), open "Menu_Beep_Accept_Soft" and toggle "Menu_Beep_Short_Snap" (liecio), discover "flower_pickup_positive", reward "bell1", whoosh "Whoosh3". Hammer easter egg (all DRAGON-STUDIO on Pixabay): `hammer-lift` "Dry Thunder", `hammer-land` "Heavy Boulder Thud", `hammer-wind` "Harsh Wind" (looped by `hammerWind()`, louder and brighter with speed).
 
 ## Commands
 
@@ -221,3 +221,5 @@ Opaque is the default glass style (`defaultSettings.glass`, and `data-glass="opa
 ## Easter egg: Mjolnir
 
 Click the hammer on the Torii ring (`prop_mjolnir`). `island.tryLiftHammer()` checks the visited list: until every project has been seen it only rattles and a banner says how many are left. Once all are seen the store switches to phase `fly`, and `src/world/HammerFlight.tsx` lifts it off the stand, grows it 2.5x, and flies it head first with the handle toward you, as if you hold it out and it pulls you along (the camera sits just behind the handle, wide lens that opens with speed): W/S forward and back, A/D turn, Q up, E down, Shift for speed. It stays above the island (15 m over it, 3 m over the sea) and inside the world. Esc flies it home onto the stand. `CameraDirector` holds the view just behind and left of the handle; `FlyHUD` in `screens.tsx` shows speed and keys at the bottom.
+
+In the VR preview and in a headset, `VRLocomotion` carries you with the hammer: while it is lifted your feet are set so your head sits just behind its handle, facing its heading, and you are put back where you stood when it lands. Q / E snap turn is off while flying (they climb and dive instead), and the preview hint bar hides so the flight HUD shows.

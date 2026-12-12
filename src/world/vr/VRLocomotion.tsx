@@ -11,7 +11,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { XROrigin, useXR, useXRInputSourceState } from "@react-three/xr";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { useIsland } from "@/state/store";
+import { island, useIsland } from "@/state/store";
+import { hammerState } from "../HammerFlight";
 import { registry, landmarkOf, landmarkAnchor } from "../registry";
 import { uiSound } from "../audio";
 
@@ -127,6 +128,8 @@ export default function VRLocomotion() {
   });
   // desktop preview: look angles (relative to the origin's yaw) and the right mouse button
   const look = useRef({ yaw: 0, pitch: 0, rmb: false });
+  // where you stood before lifting the hammer, so you can be put back there when it lands
+  const flySave = useRef<{ pos: THREE.Vector3; rotY: number } | null>(null);
 
   useEffect(() => { nav.origin = origin.current; nav.head = camera; }, [camera]);
 
@@ -162,6 +165,7 @@ export default function VRLocomotion() {
     const menu = (e: Event) => e.preventDefault();
     const key = (e: KeyboardEvent) => {
       if (e.repeat) return;
+      if (island.get().phase === "fly") return; // Q / E fly up and down while holding the hammer
       if (e.key === "q" || e.key === "Q") { turn(SNAP); uiSound("toggle", { gain: 0.6 }); }
       if (e.key === "e" || e.key === "E") { turn(-SNAP); uiSound("toggle", { gain: 0.6 }); }
     };
@@ -220,6 +224,20 @@ export default function VRLocomotion() {
     const o = origin.current;
     if ((!session && !sim) || !o) { arc.line.visible = arc.ring.visible = false; return; }
     let drawn = false;
+
+    // holding the hammer (VR preview or headset): you fly with it. Your feet are set so your head sits
+    // just behind its handle and a little to its left (it is in your right hand), facing its heading.
+    // When it is back on its stand you return to where you stood before lifting it.
+    const ham = registry.named.get("prop_mjolnir");
+    if (hammerState.active && ham) {
+      if (!flySave.current) { flySave.current = { pos: o.position.clone(), rotY: o.rotation.y }; look.current.yaw = 0; look.current.pitch = 0; }
+      const yaw = hammerState.yaw, fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
+      const back = 1.75 * ham.scale.x / 2.5;
+      o.position.set(ham.position.x - fx * back - rx * 0.5, ham.position.y + 0.55 - 1.6, ham.position.z - fz * back - rz * 0.5);
+      o.rotation.y = yaw;
+    } else if (flySave.current) {
+      o.position.copy(flySave.current.pos); o.rotation.y = flySave.current.rotY; flySave.current = null;
+    }
 
     // desktop preview: the camera is the head, 1.6 m above the origin
     if (sim && !session) {

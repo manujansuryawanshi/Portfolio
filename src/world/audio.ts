@@ -24,6 +24,11 @@ export const CLIPS = {
   discover: { off: 0.02, len: 0.9, gain: 0.42 },  // first visit to a landmark
   reward: { off: 0.19, len: 1.3, gain: 0.5 },     // every landmark found
   whoosh: { off: 0.12, len: 1.1, gain: 0.28 },    // camera flies somewhere, VR teleport
+  // the Mjolnir easter egg (Pixabay, DRAGON-STUDIO): thunder as it lifts, a thud as it lands,
+  // and a wind bed that loops while you fly (played by hammerWind, not uiSound)
+  "hammer-lift": { off: 0, len: 4.4, gain: 0.55 },
+  "hammer-land": { off: 0, len: 2.05, gain: 0.6 },
+  "hammer-wind": { off: 0, len: 13.3, gain: 0.5 },
 } satisfies Record<string, Clip>;
 export type UISound = keyof typeof CLIPS;
 
@@ -145,4 +150,36 @@ export function sfx(kind: string) {
   const v = 0.25 * island.get().settings.volume;
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
   o.connect(g).connect(uiBus); o.start(t); o.stop(t + 0.4);
+}
+
+// ---- hammer flight wind: one looping bed; louder, brighter and a touch faster with speed ----
+let wind: { src: AudioBufferSourceNode; gain: GainNode; lp: BiquadFilterNode } | null = null;
+
+/** level 0..1 (0 fades it out and stops it); call every frame or so while flying */
+export function hammerWind(level: number) {
+  if (!ctx || !uiBus || ctx.state === "closed") return;
+  const on = level > 0.001 && allowed();
+  if (!on) {
+    if (wind) {
+      const w = wind; wind = null;
+      w.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.25);
+      w.src.stop(ctx.currentTime + 1.2);
+    }
+    return;
+  }
+  const buf = buffers.get("hammer-wind");
+  if (!buf) return;
+  if (!wind) {
+    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 900;
+    const gain = ctx.createGain(); gain.gain.value = 0;
+    src.connect(lp).connect(gain).connect(uiBus);
+    src.start();
+    wind = { src, gain, lp };
+  }
+  const t = ctx.currentTime;
+  const vol = CLIPS["hammer-wind"].gain * island.get().settings.volume;
+  wind.gain.gain.setTargetAtTime(vol * (0.25 + 0.75 * level), t, 0.15);
+  wind.lp.frequency.setTargetAtTime(700 + 5000 * level, t, 0.2);
+  wind.src.playbackRate.setTargetAtTime(0.9 + 0.3 * level, t, 0.2);
 }

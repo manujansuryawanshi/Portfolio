@@ -11,6 +11,7 @@ import { Tooltip } from "@/ui/screens";
 import { registry, landmarkOf, reactorOf, fromBlender, landmarkAnchor } from "./registry";
 import { trigger, updateReactions } from "./reactions";
 import { atmos } from "./Atmosphere";
+import { uiSound } from "./audio";
 import { applyLook, applySketch, materialPair } from "./paint/paintMaterial";
 import { useXR } from "@react-three/xr";
 
@@ -134,7 +135,7 @@ export default function Island() {
     const prop = reactorOf(e.object);
     if (prop?.name === "prop_mjolnir") {
       // easter egg: try to lift the hammer. Only the worthy take off; everyone else just makes it rattle.
-      if (!island.tryLiftHammer()) trigger(prop, "jiggle", now);
+      if (!island.tryLiftHammer()) { trigger(prop, "jiggle", now); uiSound("hammer-land", { rate: 1.35, gain: 0.45 }); }
       return;
     }
     if (prop) {

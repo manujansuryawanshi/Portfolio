@@ -8,6 +8,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { island } from "@/state/store";
 import { registry } from "./registry";
+import { uiSound, hammerWind } from "./audio";
 
 const WORLD_R = 175;
 const MAX = 20, BOOST = 2, ACCEL = 14, DRAG = 1.6, TURN = 1.6, CLIMB = 9;
@@ -16,7 +17,7 @@ const LIFT_SECONDS = 1.4;
 
 type Home = { pos: THREE.Vector3; quat: THREE.Quaternion; scale: THREE.Vector3 };
 // read by CameraDirector: heading, speed, and nose-up/down while climbing or diving
-export const hammerState = { yaw: 0, speed: 0, pitch: 0 };
+export const hammerState = { yaw: 0, speed: 0, pitch: 0, active: false }; // active: lifting, flying or landing
 
 export default function HammerFlight() {
   const keys = useRef<Record<string, boolean>>({});
@@ -52,11 +53,13 @@ export default function HammerFlight() {
 
     if (st.phase === "fly" && mode.current === "idle") {
       mode.current = "lift"; t0.current = now; hammerState.speed = 0;
+      uiSound("hammer-lift");
       // start facing the way the camera looks, so W flies "into the screen"
       const cam = state.camera.getWorldDirection(T.v);
       hammerState.yaw = Math.atan2(-cam.x, -cam.z);
     }
     if (st.phase !== "fly" && mode.current !== "idle" && mode.current !== "land") { mode.current = "land"; t0.current = -1; }
+    hammerState.active = mode.current !== "idle";
     if (mode.current === "idle") return;
 
     // flying pose: the model stands head down with the handle up (+Y). Tipped forward by a quarter turn
@@ -79,7 +82,8 @@ export default function HammerFlight() {
     }
 
     if (mode.current === "land") {
-      if (t0.current < 0) { t0.current = now; from.current.pos.copy(h.position); from.current.quat.copy(h.quaternion); from.current.scale.copy(h.scale); }
+      if (t0.current < 0) { t0.current = now; from.current.pos.copy(h.position); from.current.quat.copy(h.quaternion); from.current.scale.copy(h.scale); uiSound("whoosh", { rate: 0.8 }); }
+      hammerWind(0);
       const p = Math.min(1, (now - t0.current) / 1.8);
       const e = p * p * (3 - 2 * p);
       h.position.lerpVectors(from.current.pos, home.pos, e);
@@ -87,9 +91,11 @@ export default function HammerFlight() {
       h.quaternion.copy(from.current.quat).slerp(home.quat, e);
       h.scale.lerpVectors(from.current.scale, home.scale, e);
       const cam = state.camera as THREE.PerspectiveCamera;
-      cam.fov = THREE.MathUtils.lerp(cam.fov, 32, e); cam.updateProjectionMatrix();
+      const vr = st.vrSim || state.gl.xr.isPresenting;
+      if (!vr) { cam.fov = THREE.MathUtils.lerp(cam.fov, 32, e); cam.updateProjectionMatrix(); }
       if (p >= 1) {
-        cam.fov = 32; cam.updateProjectionMatrix();
+        uiSound("hammer-land");
+        if (!vr) { cam.fov = 32; cam.updateProjectionMatrix(); }
         h.position.copy(home.pos); h.quaternion.copy(home.quat); h.scale.copy(home.scale);
         mode.current = "idle"; hammerState.speed = 0; keys.current = {};
         if (island.get().phase === "fly") island.set({ phase: "hub", boatSpeed: 0 });
@@ -121,9 +127,14 @@ export default function HammerFlight() {
     h.userData.__bank = bank;
     h.quaternion.copy(pose(bank));
 
-    const cam = state.camera as THREE.PerspectiveCamera;
-    const wantFov = 62 + Math.min(1, Math.abs(hammerState.speed) / (MAX * BOOST)) * 18;
-    cam.fov = THREE.MathUtils.lerp(cam.fov, wantFov, 1 - Math.exp(-dt * 3)); cam.updateProjectionMatrix();
+    if (!st.vrSim && !state.gl.xr.isPresenting) {
+      const cam = state.camera as THREE.PerspectiveCamera;
+      const wantFov = 62 + Math.min(1, Math.abs(hammerState.speed) / (MAX * BOOST)) * 18;
+      cam.fov = THREE.MathUtils.lerp(cam.fov, wantFov, 1 - Math.exp(-dt * 3)); cam.updateProjectionMatrix();
+    }
+
+    // wind rises with speed and with climbing or diving
+    hammerWind(Math.min(1, 0.15 + Math.abs(hammerState.speed) / (MAX * BOOST) + Math.abs(hammerState.pitch) * 0.2));
 
     if (now - lastHud.current > 0.1) { lastHud.current = now; island.set({ boatSpeed: hammerState.speed * 3.6 }); } // km/h for the HUD
   });
