@@ -62,15 +62,18 @@ export default function CameraDirector() {
       return;
     }
 
-    // flying the hammer: chase camera behind and a little above it
+    // flying the hammer: you hold it out in front of you. The camera sits just behind the end of the
+    // handle, a little to the left of it (the hammer is in your right hand), and looks far ahead along the flight line, so the
+    // hammer pulls you through the world. It tilts with climbs and dives.
     const hammer = registry.named.get("prop_mjolnir");
     if (s.phase === "fly" && hammer) {
-      const h = hammerState.yaw;
-      // a three-quarter view from behind and to the right, so you see the hammer's shape, not just its end
-      const side = 0.35;
-      v.current.a.set(hammer.position.x + Math.sin(h + side) * 9, hammer.position.y + 3.2, hammer.position.z + Math.cos(h + side) * 9);
-      v.current.b.set(hammer.position.x - Math.sin(h) * 3, hammer.position.y + 1.6, hammer.position.z - Math.cos(h) * 3);
-      const kk = 1 - Math.exp(-dt * 4);
+      const h = hammerState.yaw, fx = -Math.sin(h), fz = -Math.cos(h); // forward
+      const rx = Math.cos(h), rz = -Math.sin(h);                        // right
+      // the hammer is held in the right hand: it sits low and to the right of your view
+      const back = 1.75 * hammer.scale.x / 2.5, lift = hammerState.pitch * 0.5;
+      v.current.a.set(hammer.position.x - fx * back - rx * 0.5, hammer.position.y + 0.75 - lift, hammer.position.z - fz * back - rz * 0.5);
+      v.current.b.set(hammer.position.x + fx * 30, hammer.position.y + 1 + hammerState.pitch * 8, hammer.position.z + fz * 30);
+      const kk = 1 - Math.exp(-dt * 9);
       camera.position.lerp(v.current.a, kk);
       // no ctl.update(): the orbit limits would pull the camera away from the hammer
       if (ctl) { ctl.target.lerp(v.current.b, kk); ctl.enabled = false; camera.lookAt(ctl.target); }

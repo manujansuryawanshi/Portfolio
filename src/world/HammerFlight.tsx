@@ -11,11 +11,12 @@ import { registry } from "./registry";
 
 const WORLD_R = 175;
 const MAX = 20, BOOST = 2, ACCEL = 14, DRAG = 1.6, TURN = 1.6, CLIMB = 9;
-const FLY_SCALE = 4;            // the 0.43 m hammer is tiny next to the island
+const FLY_SCALE = 2.5;          // about 1 m long in flight: held out at arm's length in front of you
 const LIFT_SECONDS = 1.4;
 
 type Home = { pos: THREE.Vector3; quat: THREE.Quaternion; scale: THREE.Vector3 };
-export const hammerState = { yaw: 0, speed: 0 };
+// read by CameraDirector: heading, speed, and nose-up/down while climbing or diving
+export const hammerState = { yaw: 0, speed: 0, pitch: 0 };
 
 export default function HammerFlight() {
   const keys = useRef<Record<string, boolean>>({});
@@ -58,10 +59,12 @@ export default function HammerFlight() {
     if (st.phase !== "fly" && mode.current !== "idle" && mode.current !== "land") { mode.current = "land"; t0.current = -1; }
     if (mode.current === "idle") return;
 
-    // flying pose: head first, handle trailing, banked into turns
+    // flying pose: the model stands head down with the handle up (+Y). Tipped forward by a quarter turn
+    // the head leads and the handle points back at you, as if you hold it out in front and it pulls you.
+    // It noses up when climbing, down when diving, and banks into turns.
     const steer = (keys.current.a || keys.current.arrowleft ? 1 : 0) - (keys.current.d || keys.current.arrowright ? 1 : 0);
     const pose = (bank: number) => {
-      T.e.set(-Math.PI / 2 + 0.25, hammerState.yaw, bank);
+      T.e.set(Math.PI / 2 + 0.08 + hammerState.pitch * 0.35, hammerState.yaw, bank);
       return T.q.setFromEuler(T.e);
     };
 
@@ -83,7 +86,10 @@ export default function HammerFlight() {
       h.position.y += Math.sin(Math.PI * e) * 6; // arc home
       h.quaternion.copy(from.current.quat).slerp(home.quat, e);
       h.scale.lerpVectors(from.current.scale, home.scale, e);
+      const cam = state.camera as THREE.PerspectiveCamera;
+      cam.fov = THREE.MathUtils.lerp(cam.fov, 32, e); cam.updateProjectionMatrix();
       if (p >= 1) {
+        cam.fov = 32; cam.updateProjectionMatrix();
         h.position.copy(home.pos); h.quaternion.copy(home.quat); h.scale.copy(home.scale);
         mode.current = "idle"; hammerState.speed = 0; keys.current = {};
         if (island.get().phase === "fly") island.set({ phase: "hub", boatSpeed: 0 });
@@ -95,6 +101,7 @@ export default function HammerFlight() {
     const K = keys.current;
     const thr = (K.w || K.arrowup ? 1 : 0) - (K.s || K.arrowdown ? 1 : 0);
     const climb = (K.q ? 1 : 0) - (K.e ? 1 : 0);
+    hammerState.pitch = THREE.MathUtils.lerp(hammerState.pitch, climb, 1 - Math.exp(-dt * 4));
     const top = MAX * (K.shift ? BOOST : 1);
     hammerState.speed += thr * ACCEL * (K.shift ? BOOST : 1) * dt;
     hammerState.speed -= hammerState.speed * DRAG * dt * (thr === 0 ? 1.5 : 0.3);
@@ -113,6 +120,10 @@ export default function HammerFlight() {
     const bank = THREE.MathUtils.lerp((h.userData.__bank as number) ?? 0, steer * 0.5 * Math.min(1, Math.abs(hammerState.speed) / 6), 1 - Math.exp(-dt * 5));
     h.userData.__bank = bank;
     h.quaternion.copy(pose(bank));
+
+    const cam = state.camera as THREE.PerspectiveCamera;
+    const wantFov = 62 + Math.min(1, Math.abs(hammerState.speed) / (MAX * BOOST)) * 18;
+    cam.fov = THREE.MathUtils.lerp(cam.fov, wantFov, 1 - Math.exp(-dt * 3)); cam.updateProjectionMatrix();
 
     if (now - lastHud.current > 0.1) { lastHud.current = now; island.set({ boatSpeed: hammerState.speed * 3.6 }); } // km/h for the HUD
   });
