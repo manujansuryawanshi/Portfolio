@@ -210,3 +210,6 @@
    passing it up to the sheet. So flatten it. */
 .sheet .sheetPane, .sheet .paneScroll { overflow: visible; overscroll-behavior: auto; touch-action: auto; }
 .sheet .paneScroll { -webkit-mask-image: none; mask-image: none; }
+
+/* hammer flight HUD sits at the bottom, clear of the banners at the top, and wraps on narrow screens */
+.flyHud { top: auto !important; bottom: 1.2rem; left: 0 !important; right: 0; margin: 0 auto; width: fit-content; transform: none !important; flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 2rem); }

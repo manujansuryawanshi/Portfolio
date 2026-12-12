@@ -8,6 +8,7 @@ import * as THREE from "three";
 import type { OrbitControls as OrbitImpl } from "three-stdlib";
 import { island, useIsland } from "@/state/store";
 import { registry, landmarkAnchor } from "./registry";
+import { hammerState } from "./HammerFlight";
 
 // framed so the dock and boat sit above the bottom tab bar
 export const HUB = { pos: new THREE.Vector3(60, 76, 112), target: new THREE.Vector3(2, 0, 19) };
@@ -58,6 +59,21 @@ export default function CameraDirector() {
       // no ctl.update() here: the orbit limits (min/max polar angle) would lift the camera off the water
       if (ctl) { ctl.target.lerp(v.current.b, snap ? 1 : 1 - Math.exp(-dt * 3)); ctl.enabled = false; camera.lookAt(ctl.target); }
       else camera.lookAt(v.current.b);
+      return;
+    }
+
+    // flying the hammer: chase camera behind and a little above it
+    const hammer = registry.named.get("prop_mjolnir");
+    if (s.phase === "fly" && hammer) {
+      const h = hammerState.yaw;
+      // a three-quarter view from behind and to the right, so you see the hammer's shape, not just its end
+      const side = 0.35;
+      v.current.a.set(hammer.position.x + Math.sin(h + side) * 9, hammer.position.y + 3.2, hammer.position.z + Math.cos(h + side) * 9);
+      v.current.b.set(hammer.position.x - Math.sin(h) * 3, hammer.position.y + 1.6, hammer.position.z - Math.cos(h) * 3);
+      const kk = 1 - Math.exp(-dt * 4);
+      camera.position.lerp(v.current.a, kk);
+      // no ctl.update(): the orbit limits would pull the camera away from the hammer
+      if (ctl) { ctl.target.lerp(v.current.b, kk); ctl.enabled = false; camera.lookAt(ctl.target); }
       return;
     }
 

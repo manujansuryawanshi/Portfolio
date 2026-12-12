@@ -345,6 +345,22 @@ export function DriveHUD() {
   );
 }
 
+export function FlyHUD() {
+  const speed = useIsland((x) => x.boatSpeed);
+  return (
+    <GlassPanel className={cx(s.drive, s.flyHud)} enter role="status" aria-live="off">
+      <span className={s.speed}>{Math.abs(speed).toFixed(0)}<small>km/h</small></span>
+      <span className={s.keys} aria-label="W A S D to fly, Q up, E down, Shift for speed">
+        <b className={s.key}>W</b><b className={s.key}>A</b><b className={s.key}>S</b><b className={s.key}>D</b><span>fly</span>
+        <b className={s.key}>Q</b><span>up</span><b className={s.key}>E</b><span>down</span><b className={s.key}>Shift</b><span>fast</span>
+      </span>
+      <GlassButton size="sm" onClick={() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))}>
+        <b className={s.key}>Esc</b> Put it back
+      </GlassButton>
+    </GlassPanel>
+  );
+}
+
 /* ---------- iOS-style banners (discoveries, reward) ---------- */
 export function Toaster() {
   const toasts = useIsland((x) => x.toasts);

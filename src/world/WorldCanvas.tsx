@@ -16,6 +16,7 @@ import VRUI from "./vr/VRUI";
 import VRLocomotion from "./vr/VRLocomotion";
 import Atmosphere from "./Atmosphere";
 import BoatDriver from "./BoatDriver";
+import HammerFlight from "./HammerFlight";
 import { Kuwahara, InkPaper, Sketch } from "./paint/effects";
 
 const QUALITY = {
@@ -110,6 +111,7 @@ export default function WorldCanvas({ xrStore }: { xrStore: ReturnType<typeof cr
         <LoadWatcher />
         {!sim && <CameraDirector />}
         <BoatDriver />
+        <HammerFlight />
         {/* VR visitors start on the plaza; thumbstick teleport + snap turn */}
         <VRLocomotion />
         <Post />

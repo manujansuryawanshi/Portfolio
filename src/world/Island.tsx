@@ -132,6 +132,11 @@ export default function Island() {
     e.stopPropagation();
     const now = performance.now() / 1000;
     const prop = reactorOf(e.object);
+    if (prop?.name === "prop_mjolnir") {
+      // easter egg: try to lift the hammer. Only the worthy take off; everyone else just makes it rattle.
+      if (!island.tryLiftHammer()) trigger(prop, "jiggle", now);
+      return;
+    }
     if (prop) {
       if (prop.name === "tt_car") speed.current.car = 4;
       else if (prop.name === "ws_dancers") speed.current.dancers = 5;

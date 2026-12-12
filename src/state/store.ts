@@ -10,7 +10,7 @@ const discoverables = projects.map((p) => p.slug);
 const titles: Record<string, string> = Object.fromEntries(projects.map((p) => [p.slug, p.title]));
 export const TOTAL_DISCOVERABLE = discoverables.length;
 
-export type Phase = "loading" | "intro" | "welcome" | "hub" | "focus" | "drive";
+export type Phase = "loading" | "intro" | "welcome" | "hub" | "focus" | "drive" | "fly";
 export type Overlay = null | "profile" | "grid" | "vr" | "settings" | "contact";
 export type GlassStyle = "liquid" | "frosted" | "opaque";
 export type ColorTheme = "seaglass" | "lavender" | "peach" | "butter" | "rose" | "marigold";
@@ -96,6 +96,18 @@ export const island = {
   },
   dismiss(id: number) { island.set({ toasts: state.toasts.filter((x) => x.id !== id) }); },
   close() { island.set({ focus: null, phase: "hub" }); },
+  /** Easter egg: the hammer on the Torii ring. Only someone who has seen every project can lift it,
+      and then they can fly round the island with it. Returns true when it lifts. */
+  tryLiftHammer() {
+    const n = state.visited.length, total = discoverables.length;
+    if (n < total) {
+      island.toast({ title: "It won't budge", body: `Only the worthy may lift it. Explore every landmark first (${n} of ${total}).`, kind: "info" });
+      return false;
+    }
+    island.toast({ title: "You are worthy", body: "W A S D to fly, Q up, E down, Shift for speed. Esc puts it back.", kind: "discover" });
+    island.set({ phase: "fly", focus: null, overlay: null, hovered: null });
+    return true;
+  },
   /** leave the desktop VR preview: always land back in the plain hub view, never on a landmark that
       was opened inside the preview (that left the camera framing it with the orbit controls locked) */
   exitVRPreview() { island.set({ vrSim: false, phase: "hub", focus: null, overlay: null, hovered: null }); },

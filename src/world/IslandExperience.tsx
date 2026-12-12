@@ -7,7 +7,7 @@ import { projects } from "@/data/projects";
 import { island, useIsland } from "@/state/store";
 import {
   NameBadge, BottomNav, LoadingPill, WelcomePanel, ProfileCard, ProjectGrid, MobileSheet, VRPrompt,
-  SettingsPanel, DriveHUD, Toaster, ContactSheet, screenStyles as s,
+  SettingsPanel, DriveHUD, FlyHUD, Toaster, ContactSheet, screenStyles as s,
 } from "@/ui/screens";
 import { GlassChip, Presence, glassClass as g } from "@/ui/Glass";
 import VRPreview from "@/ui/VRPreview";
@@ -54,7 +54,7 @@ export default function IslandExperience() {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const st = island.get();
-      if (st.phase === "drive") return;
+      if (st.phase === "drive" || st.phase === "fly") return;
       if (e.key === "Escape") { if (st.overlay) island.set({ overlay: null, ...(st.focus === "profile" ? { focus: null, phase: "hub" } : {}) }); else if (st.focus) island.close(); }
       if (st.phase === "intro" && (e.key === "Enter" || e.key === " ")) island.set({ phase: "welcome" });
       if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && (st.phase === "hub" || st.phase === "focus") && !st.overlay) {
@@ -90,10 +90,11 @@ export default function IslandExperience() {
       )}
       <Presence show={phase === "welcome"} className={s.center}><WelcomePanel onEnter={() => island.set({ phase: "hub" })} /></Presence>
 
-      {(inWorld || phase === "drive") && <NameBadge />}
+      {(inWorld || phase === "drive" || phase === "fly") && <NameBadge />}
       {inWorld && <BottomNav />}
       {phase === "hub" && !overlay && !vrSim && <GlassChip className={s.hint}>{compact ? "Drag to look around. Tap a landmark to open a project." : "Drag to look around. Click a landmark to open a project. Double-click the boat to sail."}</GlassChip>}
       <Presence show={phase === "drive"}><DriveHUD /></Presence>
+      <Presence show={phase === "fly"}><FlyHUD /></Presence>
 
       <Presence show={overlay === "profile"} className={s.overlayLeft}><ProfileCard /></Presence>
       {(["grid", "settings", "vr", "contact"] as const).map((o) => (

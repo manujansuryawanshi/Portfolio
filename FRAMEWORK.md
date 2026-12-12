@@ -217,3 +217,7 @@ Opaque is the default glass style (`defaultSettings.glass`, and `data-glass="opa
 - Panels: dark newsprint with an ink keyline and a hard offset shadow. The primary button is a printed sticker that presses flat.
 - Cursor: a cream paper disc with a torn edge (`#paper-edge`) and a hard shadow.
 - Page backgrounds: a coarse 45° ink halftone over the blurred image (`.site-backdrop::before` and every page `__backdrop::before`).
+
+## Easter egg: Mjolnir
+
+Click the hammer on the Torii ring (`prop_mjolnir`). `island.tryLiftHammer()` checks the visited list: until every project has been seen it only rattles and a banner says how many are left. Once all are seen the store switches to phase `fly`, and `src/world/HammerFlight.tsx` lifts it off the stand, grows it 4x, and flies it head first: W/S forward and back, A/D turn, Q up, E down, Shift for speed. It stays above the island (15 m over it, 3 m over the sea) and inside the world. Esc flies it home onto the stand. `CameraDirector` chases it from behind and to the right; `FlyHUD` in `screens.tsx` shows speed and keys at the bottom.
