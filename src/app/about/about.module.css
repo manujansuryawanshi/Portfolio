@@ -21,7 +21,9 @@
 .hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 3.5rem; align-items: center; min-height: calc(100vh - 12rem); }
 .kicker { margin-bottom: 1.2rem; }
 .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--tint); box-shadow: 0 0 10px var(--tint); display: inline-block; margin-right: 0.45rem; }
-.title { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.4rem, 4.6vw, 4.4rem); line-height: 1.02; letter-spacing: -0.03em; text-wrap: balance; font-variation-settings: "wdth" 92; }
+.title { font-family: var(--font-display); font-weight: 500; font-size: clamp(2rem, 3.3vw, 3.25rem); line-height: 1.12; letter-spacing: -0.015em; text-wrap: balance; max-width: 18ch; }
+/* the last words lean in, in the accent colour */
+.title em { font-style: italic; font-weight: 400; color: var(--tint); }
 .lede { font-size: var(--t-body); font-weight: 300; line-height: 1.65; color: color-mix(in srgb, var(--label) 88%, transparent); margin-top: 1.2rem; max-width: 36rem; }
 .heroActions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.8rem; }
 .heroPhoto { justify-self: center; width: min(26rem, 100%); }

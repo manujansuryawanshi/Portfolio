@@ -204,6 +204,6 @@ npx next start   # serve the production build
 ## Accent, intro and birds (Dec 2026)
 
 - Default accent is Marigold (`--tint: #ffc46b`). The old blue "Sky" theme is retired; saved settings that still say "sky" fall back to the default on load.
-- The About page uses Bricolage Grotesque (`--ft-about`) as its display face, scoped by setting `--font-display` on its `.page`.
-- Intro: `src/ui/CloudReveal.tsx` opens the boat ride on a bank of clouds that part in about 3 s. The intro camera starts low and close behind the boat and swings to its side as it rises. It skips `OrbitControls.update()` so the orbit limits cannot lift it off the water.
+- The About page uses Fraunces (`--ft-about`, medium weight, accent italic for the last words of the headline) as its display face, scoped by setting `--font-display` on its `.page`.
+- Intro: `src/ui/CloudReveal.tsx` opens the boat ride on a bank of brush-painted clouds that part in about 3 s. The cloud sprites (`public/media/clouds/cloud-0..3.webp`) are painted stroke by stroke by `scripts/paint-clouds.mjs` (run it again to repaint). The intro camera starts low and close behind the boat and swings to its side as it rises. It skips `OrbitControls.update()` so the orbit limits cannot lift it off the water.
 - Birds each fly their own lap round the whole island (`Island.tsx`): radii from 45% to 110% of the island's half-width, evenly spaced start angles, staggered heights, alternate directions.

@@ -11,7 +11,7 @@ import {
 } from "@/ui/screens";
 import { GlassChip, Presence, glassClass as g } from "@/ui/Glass";
 import VRPreview from "@/ui/VRPreview";
-import CloudReveal from "@/ui/CloudReveal";
+import CloudReveal, { preloadClouds } from "@/ui/CloudReveal";
 import { muteAmbience, setSound } from "./audio";
 
 const WorldCanvas = dynamic(() => import("./WorldCanvas"), { ssr: false });
@@ -28,6 +28,7 @@ export default function IslandExperience() {
   const [vrOk, setVrOk] = useState<boolean | null>(null);
 
   // environment + saved settings -> store
+  useEffect(() => { preloadClouds(); }, []);
   useEffect(() => {
     island.loadSettings();
     const mqC = window.matchMedia("(max-width: 820px)");

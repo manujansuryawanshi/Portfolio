@@ -62,7 +62,7 @@ export default function AboutPage() {
       <header className={s.hero}>
         <div className={s.heroText}>
           <GlassChip className={s.kicker}><i className={s.dot} />About me</GlassChip>
-          <h1 className={s.title}>I design worlds that engage the senses, where mind, body and intellect meet through play.</h1>
+          <h1 className={s.title}>I design worlds that engage the senses, where mind, body and intellect <em>meet through play.</em></h1>
           <p className={s.lede}>
             Hi, I&rsquo;m Manujan, an XR designer, 3D generalist and game designer based in {pilot.location.split(",")[0]}.
             I take an idea the whole way: I talk to players and research the subject, design the play, model the world in

@@ -6,20 +6,17 @@
 /* the haze between the puffs clears a little faster than the puffs themselves move away */
 .bank::before {
   content: ""; position: absolute; inset: 0;
-  background: radial-gradient(ellipse at 50% 55%, rgba(246, 243, 238, 0.95), rgba(226, 236, 240, 0.92));
+  background: linear-gradient(180deg, #9fc3dc 0%, #d9e3ea 55%, #f3ede3 100%);
   animation: bankFade 1.8s 0.6s var(--spring-soft, ease-out) both;
 }
 .puff {
-  position: absolute; border-radius: 50%;
-  /* lit top, a cool grey underside, soft edge: reads as a cumulus, not as fog */
-  background:
-    radial-gradient(circle at 40% 34%, #ffffff 0, rgba(255,255,255,0.98) 30%, rgba(255,255,255,0) 58%),
-    radial-gradient(circle at 50% 62%, rgba(214,224,232,0.95) 0, rgba(206,218,228,0.85) 40%, rgba(206,218,228,0) 68%);
+  position: absolute; height: auto; user-select: none;
+  transform: translate(-12%, -20%) scaleX(var(--flip, 1));
   animation: part 3s 0.35s cubic-bezier(0.55, 0, 0.25, 1) both;
 }
 @keyframes part {
-  0% { transform: translate(0, 0) scale(1); opacity: 1; }
-  70% { opacity: 0.85; }
-  100% { transform: translate(var(--dx), var(--dy)) scale(1.5); opacity: 0; }
+  0% { transform: translate(-12%, -20%) scale(var(--flip, 1), 1); opacity: 1; }
+  70% { opacity: 0.9; }
+  100% { transform: translate(calc(-12% + var(--dx)), calc(-20% + var(--dy))) scale(calc(var(--flip, 1) * 1.4), 1.4); opacity: 0; }
 }
 @keyframes bankFade { to { opacity: 0; } }
