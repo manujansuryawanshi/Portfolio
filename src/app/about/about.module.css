@@ -123,3 +123,7 @@
   .toolRow { grid-template-columns: 1fr; gap: 0.5rem; }
 }
 @media (prefers-reduced-motion: reduce) { .orbA, .orbB, .ready, .bar i { animation: none; } .tilt, .card { transition: none; } }
+
+/* print style: the handwritten face replaces Fraunces here too */
+:global(html[data-glass="opaque"]) .page { --font-display: var(--ft-hand), var(--font-ui); }
+:global(html[data-glass="opaque"]) .title { font-weight: 700; }

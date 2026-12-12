@@ -315,3 +315,28 @@
 :global(html[data-glass="frosted"]) .segThumb { background: rgba(255,255,255,0.26); }
 /* the floating tab bar sits straight on the bright sea: give it the same dark floor as text cards */
 :global(html) .glass.tabbar, :global(html[data-glass]) .glass.tabbar { background-color: rgba(20, 26, 30, 0.34); }
+
+/* =========== Print style details (Opaque only) ===========
+   Ink keylines and hard offset shadows instead of soft blur, handwritten labels on controls. */
+:global(html[data-glass="opaque"]) .glass,
+:global(html[data-glass="opaque"].lg-refract) .glass,
+:global(html[data-glass="opaque"]) .regular,
+:global(html[data-glass="opaque"].lg-refract) .regular {
+  box-shadow: inset 0 0 0 1px rgba(241, 236, 225, 0.14), 0 0 0 1.5px rgba(8, 7, 6, 0.85), 4px 5px 0 rgba(0, 0, 0, 0.42);
+}
+:global(html[data-glass="opaque"]) .btn,
+:global(html[data-glass="opaque"]) .chip,
+:global(html[data-glass="opaque"]) .tab,
+:global(html[data-glass="opaque"]) .segment { font-family: var(--ft-hand), var(--font-ui); letter-spacing: 0; }
+:global(html[data-glass="opaque"]) .btn { font-weight: 700; font-size: calc(var(--t-sub) + 1px); padding-top: 0.72rem; padding-bottom: 0.66rem; }
+:global(html[data-glass="opaque"]) .sm { font-size: calc(var(--t-footnote) + 1px); }
+:global(html[data-glass="opaque"]) .tab { font-size: 0.8rem; font-weight: 700; }
+:global(html[data-glass="opaque"]) .segment { font-weight: 700; font-size: calc(var(--t-footnote) + 1px); }
+:global(html[data-glass="opaque"]) .title { font-family: var(--ft-hand), var(--font-ui); font-weight: 700; letter-spacing: 0; }
+/* the prominent button is a printed sticker: ink keyline, hard shadow, pressed flat when clicked */
+:global(html[data-glass="opaque"]) .glass.primary {
+  box-shadow: 0 0 0 1.5px #0b0a09, 3px 4px 0 #0b0a09;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+:global(html[data-glass="opaque"]) .glass.primary:active { transform: translate(3px, 4px); box-shadow: 0 0 0 1.5px #0b0a09, 0 0 0 #0b0a09; }
+:global(html[data-glass="opaque"]) .tabbar .lens { box-shadow: 0 0 0 1.5px #0b0a09, 2px 3px 0 #0b0a09; }

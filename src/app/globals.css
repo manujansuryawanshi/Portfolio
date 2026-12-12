@@ -71,3 +71,25 @@ html.has-cursor textarea, html.has-cursor [contenteditable="true"] { cursor: tex
 .site-backdrop::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.06), transparent 60%), linear-gradient(180deg, rgba(8,12,14,0.2), rgba(8,12,14,0.6)); }
 @keyframes siteDrift { from { transform: scale(1.05) translate(-2%, -1%); } to { transform: scale(1.15) translate(2%, 1.5%); } }
 @media (prefers-reduced-motion: reduce) { .site-backdrop i { animation: none; } }
+
+/* =====================================================================
+   Print style (Settings > Glass > Opaque, the default). Everything here is scoped to
+   html[data-glass="opaque"], so Liquid and Frosted are untouched.
+   Handwritten headings and labels (Kalam), pen-drawn icons, a paper-disc cursor, and page
+   backgrounds printed through a coarse halftone screen, like the cut-out collage on the About page.
+   ===================================================================== */
+html[data-glass="opaque"] { --font-display: var(--ft-hand), var(--font-ui); }
+html[data-glass="opaque"] h1, html[data-glass="opaque"] h2, html[data-glass="opaque"] h3 { font-weight: 700; letter-spacing: 0; }
+/* icons: a slightly heavier pen line with a hand wobble */
+html[data-glass="opaque"] svg.ico { stroke-width: 2.1; filter: url(#hand-ink); }
+/* page backgrounds: a coarse 45° halftone screen in ink over the blurred image, with paper showing
+   between the dots. Coarser and rotated, so it reads apart from the fine dot-matrix of the panels. */
+html[data-glass="opaque"] .site-backdrop i { filter: blur(30px) saturate(1.05) brightness(0.62); }
+html[data-glass="opaque"] .site-backdrop::before,
+html[data-glass="opaque"] [class*="__backdrop"]:not([class*="glass-module"])::before {
+  content: ""; position: absolute; inset: -50%; z-index: 2; pointer-events: none;
+  background-image: radial-gradient(circle, rgba(12, 11, 9, 0.5) 1.7px, transparent 2.3px);
+  background-size: 9px 9px;
+  transform: rotate(45deg);
+}
+html[data-glass="opaque"] .site-backdrop::after { background: linear-gradient(180deg, rgba(29, 28, 25, 0.25), rgba(29, 28, 25, 0.6)); }

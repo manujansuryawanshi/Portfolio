@@ -16,7 +16,10 @@ export const viewport: Viewport = { themeColor: "#0c1114" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={fontVariables}>
+    <html lang="en" className={fontVariables} data-glass="opaque" data-theme="marigold" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `try{var s=JSON.parse(localStorage.getItem("island.settings.v2")||"{}");var d=document.documentElement;if(s.glass)d.dataset.glass=s.glass;if(s.theme&&s.theme!=="sky")d.dataset.theme=s.theme}catch(e){}` }} />
+      </head>
       <body>
         <div className="site-backdrop" aria-hidden><i /></div>
         <LiquidGlassProvider />

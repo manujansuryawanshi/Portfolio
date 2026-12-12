@@ -28,3 +28,17 @@
 :global(html[data-cursor-down]) .lens { transform: scale(0.8); transition-duration: 0.12s; }
 :global(html[data-cursor="text"]) .dot, :global(html[data-cursor="text"]) .ring,
 :global(html[data-cursor="hidden"]) .dot, :global(html[data-cursor="hidden"]) .ring { opacity: 0 !important; }
+
+/* Print style (Opaque): a little disc cut from cream paper, with a torn fibre edge, a hard shadow
+   and a dot of ink at the hotspot. No glass refraction. */
+:global(html[data-glass="opaque"]) .lens {
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  background:
+    radial-gradient(rgba(60, 50, 35, 0.18) 0.7px, transparent 1px) 0 0 / 4px 4px,
+    radial-gradient(circle at 35% 30%, #fffaf0, #efe5d2 70%);
+  box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.45);
+  filter: url(#paper-edge);
+  rotate: -8deg;
+}
+:global(html[data-glass="opaque"]) .dot { background: #1d1c19; box-shadow: 0 0 0 1px rgba(255, 250, 240, 0.8); }
+:global(html[data-glass="opaque"]) .ring { width: 22px; height: 22px; margin: -11px 0 0 -11px; }

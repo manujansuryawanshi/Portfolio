@@ -36,7 +36,7 @@ export type Settings = {
 export const defaultSettings: Settings = {
   quality: "high", dof: true, dofStrength: 0, bloom: true,
   volume: 0.6, ambience: true, effects: true, timeOfDay: "live", motion: "full",
-  glass: "liquid", theme: "marigold", look: "painted",
+  glass: "opaque", theme: "marigold", look: "painted",
 };
 
 export type IslandState = {

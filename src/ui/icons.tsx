@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 /* ---------------- icon set (SF Symbols-like strokes, 24px grid) ---------------- */
 const I = (d: ReactNode) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{d}</svg>
+  <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{d}</svg>
 );
 export const Icon = {
   close: I(<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />),

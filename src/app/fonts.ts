@@ -5,10 +5,14 @@
 // Display faces are not preloaded: the browser only downloads one when that title is on screen.
 // (next/font needs one const per loader with literal options.)
 import {
-  Geist, Fraunces, Dela_Gothic_One, Cinzel, Racing_Sans_One, Amatic_SC, Rozha_One, Michroma, Unbounded, Big_Shoulders_Stencil,
+  Geist, Fraunces, Kalam, Dela_Gothic_One, Cinzel, Racing_Sans_One, Amatic_SC, Rozha_One, Michroma, Unbounded, Big_Shoulders_Stencil,
 } from "next/font/google";
 
 export const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
+
+// Opaque ("print") style only: Kalam, a handwriting face from the Indian Type Foundry, for headings,
+// buttons and labels. Body text stays in Geist so long reading stays easy.
+const hand = Kalam({ subsets: ["latin"], weight: ["400", "700"], variable: "--ft-hand", display: "swap" });
 
 // About page display face: Fraunces, a soft old-style serif with a hand-drawn warmth.
 // Set at a medium weight and a calm size, it reads easily and feels crafted rather than shouty.
@@ -31,4 +35,4 @@ const nebula = Unbounded({ subsets: ["latin"], weight: ["500", "700"], variable:
 // Asset vault: stencilled crates in a workshop
 const vault = Big_Shoulders_Stencil({ subsets: ["latin"], weight: "800", variable: "--ft-vault", preload: false, display: "swap" });
 
-export const fontVariables = [geist, about, torii, sunken, tracks, warli, samudra, stellar, nebula, vault].map((f) => f.variable).join(" ");
+export const fontVariables = [geist, about, hand, torii, sunken, tracks, warli, samudra, stellar, nebula, vault].map((f) => f.variable).join(" ");

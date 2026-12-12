@@ -207,3 +207,13 @@ npx next start   # serve the production build
 - The About page uses Fraunces (`--ft-about`, medium weight, accent italic for the last words of the headline) as its display face, scoped by setting `--font-display` on its `.page`.
 - Intro: `src/ui/CloudReveal.tsx` opens the boat ride on a bank of brush-painted clouds that part in about 3 s. The cloud sprites (`public/media/clouds/cloud-0..3.webp`) are painted stroke by stroke by `scripts/paint-clouds.mjs` (run it again to repaint). The intro camera starts low and close behind the boat and swings to its side as it rises. It skips `OrbitControls.update()` so the orbit limits cannot lift it off the water.
 - Birds each fly their own lap round the whole island (`Island.tsx`): radii from 45% to 110% of the island's half-width, evenly spaced start angles, staggered heights, alternate directions.
+
+## Print style (Opaque, the default)
+
+Opaque is the default glass style (`defaultSettings.glass`, and `data-glass="opaque"` on `<html>` in the root layout, with a tiny inline script that applies saved settings before paint). Everything in it is scoped to `html[data-glass="opaque"]`, so Liquid and Frosted are unchanged:
+
+- Kalam (handwriting, Indian Type Foundry) for headings, buttons, chips, tabs and segmented controls. Body text stays in Geist.
+- Icons (`svg.ico`) get a heavier stroke and the `#hand-ink` wobble filter.
+- Panels: dark newsprint with an ink keyline and a hard offset shadow. The primary button is a printed sticker that presses flat.
+- Cursor: a cream paper disc with a torn edge (`#paper-edge`) and a hard shadow.
+- Page backgrounds: a coarse 45° ink halftone over the blurred image (`.site-backdrop::before` and every page `__backdrop::before`).
