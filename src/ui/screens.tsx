@@ -418,12 +418,12 @@ const GLASS_HINT: Record<GlassStyle, string> = {
   opaque: "Printed newsprint, easiest to read",
 };
 const THEMES: { id: ColorTheme; label: string; color: string }[] = [
-  { id: "seaglass", label: "Sea glass", color: "#a6e8cf" },
   { id: "lavender", label: "Lavender", color: "#cdbdff" },
   { id: "peach", label: "Peach", color: "#ffcbb0" },
   { id: "butter", label: "Butter", color: "#f5e3a3" },
   { id: "rose", label: "Rose", color: "#f6bccb" },
-  { id: "sky", label: "Sky", color: "#b8dcff" },
+  { id: "marigold", label: "Marigold", color: "#ffc46b" },
+  { id: "seaglass", label: "Sea glass", color: "#a6e8cf" },
 ];
 
 export { s as screenStyles };

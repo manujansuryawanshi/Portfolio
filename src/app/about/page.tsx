@@ -12,7 +12,7 @@ import s from "./about.module.css";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Manujan Suryawanshi, XR designer, 3D generalist and game designer in Pune: games and XR experiences you play with your whole body.",
+  description: "Manujan Suryawanshi, XR designer, 3D generalist and game designer in Pune. Immersive worlds that engage the senses, from research to a shipped build.",
 };
 
 const numbers = [
@@ -34,7 +34,7 @@ const principles = [
   { n: "01", title: "One verb, felt in the body", text: "Each experience rests on one action you do with your hands or your whole body: grab and pull the serpent, throw a real punch.", link: { slug: "samudra-manthan", label: "Samudra Manthan VR" } },
   { n: "02", title: "Say it without text", text: "Light, sound and water level tell you that you got it right, so the screen stays almost free of words.", link: { slug: "sunken-refuge", label: "Sunken Refuge" } },
   { n: "03", title: "It never dies on stage", text: "There is always a fallback: a keyboard override, an AI fighter ready to step in, a desktop mode when there is no headset.", link: { slug: "torii-clash", label: "Torii Clash" } },
-  { n: "04", title: "I build what I design", text: "I prototype my own ideas in Unity and Unreal and model the assets in Blender, so the design is tested in the engine early.", link: { slug: "asset-vault", label: "Asset vault" } },
+  { n: "04", title: "From research to release", text: "I run the whole loop myself: research and playtests, game design, 3D art in Blender, the build in Unity or Unreal, and the show it ships to.", link: { slug: "asset-vault", label: "Asset vault" } },
 ];
 
 const toolkit = [
@@ -62,14 +62,16 @@ export default function AboutPage() {
       <header className={s.hero}>
         <div className={s.heroText}>
           <GlassChip className={s.kicker}><i className={s.dot} />About me</GlassChip>
-          <h1 className={s.title}>I design worlds you play with your whole body.</h1>
+          <h1 className={s.title}>I design worlds that engage the senses, where mind, body and intellect meet through play.</h1>
           <p className={s.lede}>
-            Hi, I&rsquo;m Manujan, an XR designer, 3D generalist and game designer in {pilot.location.split(",")[0]}. I make games and XR experiences where the controller is your
-            hands, your arms or your whole body, and I build them myself in Unity and Unreal.
+            Hi, I&rsquo;m Manujan, an XR designer, 3D generalist and game designer based in {pilot.location.split(",")[0]}.
+            I take an idea the whole way: I talk to players and research the subject, design the play, model the world in
+            Blender, build it in Unity or Unreal, and test it with real people until it ships.
           </p>
           <p className={s.lede}>
-            I studied history before design, so a lot of my work starts from Indian myth and craft: a churning ocean you pull with
-            your own arms, a Warli painting you finish with your finger.
+            Most of my stories start in Indian mythology, history and traditional craft. I turn them into experiences you take
+            part in: you churn a mythical ocean with your own arms, or finish a Warli painting with your fingertip. In my worlds
+            people don&rsquo;t only play. They feel, think, explore and discover.
           </p>
           <div className={s.heroActions}>
             <ContactButton size="md">{Icon.mail} Get in touch</ContactButton>
@@ -78,7 +80,7 @@ export default function AboutPage() {
           </div>
         </div>
         <div className={s.heroPhoto}>
-          <PlayerCard src="/media/me/camera.webp" alt="Manujan holding a camera outdoors" />
+          <PlayerCard src="/media/me/camera-collage.webp" alt="Manujan with a camera, cut out over a halftone sky with a sun and clouds" />
         </div>
       </header>
 

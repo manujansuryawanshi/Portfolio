@@ -11,6 +11,7 @@ import {
 } from "@/ui/screens";
 import { GlassChip, Presence, glassClass as g } from "@/ui/Glass";
 import VRPreview from "@/ui/VRPreview";
+import CloudReveal from "@/ui/CloudReveal";
 import { muteAmbience, setSound } from "./audio";
 
 const WorldCanvas = dynamic(() => import("./WorldCanvas"), { ssr: false });
@@ -80,6 +81,7 @@ export default function IslandExperience() {
       <WorldCanvas xrStore={xrStore} />
 
       <Presence show={phase === "loading"} className={s.center} exitMs={320}><LoadingPill progress={progress} /></Presence>
+      {phase === "intro" && <CloudReveal />}
       {phase === "intro" && (
         <button className={cx2(s.hint, s.hintBtn)} onClick={() => island.set({ phase: "welcome" })} style={{ border: 0, background: "none" }}>
           <GlassChip>Skip the boat ride</GlassChip>
@@ -89,7 +91,7 @@ export default function IslandExperience() {
 
       {(inWorld || phase === "drive") && <NameBadge />}
       {inWorld && <BottomNav />}
-      {phase === "hub" && !overlay && !vrSim && <GlassChip className={s.hint}>{compact ? "Drag to look around. Tap a glowing arrow to open a project." : "Drag to look around. Click a glowing arrow to open a project. Double-click the boat to sail."}</GlassChip>}
+      {phase === "hub" && !overlay && !vrSim && <GlassChip className={s.hint}>{compact ? "Drag to look around. Tap a landmark to open a project." : "Drag to look around. Click a landmark to open a project. Double-click the boat to sail."}</GlassChip>}
       <Presence show={phase === "drive"}><DriveHUD /></Presence>
 
       <Presence show={overlay === "profile"} className={s.overlayLeft}><ProfileCard /></Presence>

@@ -163,11 +163,25 @@ export default function Island() {
     const N = registry.named;
     // birds (ducks, chickens, old gulls) circle above the island, flapping. Forward is +Z in a bird's own space,
     // so wings flap about that axis on top of the pose they were modelled in.
+    // Each bird gets its own lap round the whole island: radii from the inner terraces out past the beach,
+    // evenly spaced start angles, a staggered height, and every other bird flying the other way.
+    const nb = registry.birds.length;
     registry.birds.forEach((g, i) => {
       const b = (g.userData.__home ??= g.position.clone()) as THREE.Vector3;
-      const a = t * 0.25 * rm + i * 1.7;
-      g.position.set(b.x + Math.cos(a) * 6, b.y + Math.sin(t * 1.3 + i) * 0.4, b.z + Math.sin(a) * 6);
-      g.rotation.y = -a;
+      const c = (g.userData.__orbit ??= (() => {
+        const box = new THREE.Box3();
+        const ground = N.get("island_main");
+        if (ground) box.setFromObject(ground); else box.setFromCenterAndSize(new THREE.Vector3(), new THREE.Vector3(60, 1, 60));
+        const centre = box.getCenter(new THREE.Vector3());
+        const size = box.getSize(new THREE.Vector3());
+        if (g.parent) g.parent.worldToLocal(centre);
+        const R = Math.max(size.x, size.z) * 0.5;
+        const k = nb > 1 ? i / (nb - 1) : 0.5;
+        return { x: centre.x, z: centre.z, r: R * (0.45 + 0.65 * k), y: b.y + (i % 3) * 1.4, w: (0.1 + 0.035 * (i % 3)) * (i % 2 ? -1 : 1), a0: (i / Math.max(nb, 1)) * Math.PI * 2 };
+      })()) as { x: number; z: number; r: number; y: number; w: number; a0: number };
+      const a = c.a0 + t * c.w * rm;
+      g.position.set(c.x + Math.cos(a) * c.r, c.y + Math.sin(t * 1.3 + i) * 0.4, c.z + Math.sin(a) * c.r);
+      g.rotation.y = c.w >= 0 ? -a : -a + Math.PI;
       const flap = Math.sin(t * 9 + i) * 0.35 * rm;
       for (const [w, sgn] of [[N.get(`${g.name}_wing_l`) ?? N.get(`gull_wing_l_${i}`), 1], [N.get(`${g.name}_wing_r`) ?? N.get(`gull_wing_r_${i}`), -1]] as const) {
         if (!w) continue;

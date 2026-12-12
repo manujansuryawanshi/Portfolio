@@ -42,12 +42,21 @@ export default function CameraDirector() {
       const p = s.phase === "welcome" || s.reducedMotion ? 1 : Math.min(1, (state.clock.elapsedTime - t0.current) / INTRO_SECONDS);
       const e = 1 - Math.pow(1 - p, 3);
       boat.position.z = THREE.MathUtils.lerp(BOAT_FROM_Z, home, e);
-      // camera rides alongside the boat, looking past it at the island
-      v.current.a.set(boat.position.x + 20, 8 + 4 * (1 - e), boat.position.z + 26);
-      v.current.b.set(boat.position.x - 8, 6, boat.position.z - 30);
+      // Camera starts low and close behind the boat, then swings round to its side and rises as the island
+      // comes up, so the boat stays the subject of the shot and the swing gives parallax against the water.
+      // It looks a little ahead of the boat at first, and further ahead (at the island) as it nears the dock.
+      // the boat eases in fast (e); the camera move follows a slower smoothstep so the close shot lasts
+      const c = p * p * (3 - 2 * p);
+      const ang = THREE.MathUtils.lerp(0.35, 1.05, c);
+      const dist = THREE.MathUtils.lerp(12, 26, c);
+      const hgt = THREE.MathUtils.lerp(3.4, 11, c);
+      v.current.a.set(boat.position.x + Math.sin(ang) * dist, boat.position.y + hgt, boat.position.z + Math.cos(ang) * dist);
+      v.current.b.set(boat.position.x, boat.position.y + THREE.MathUtils.lerp(2, 4, c), boat.position.z - THREE.MathUtils.lerp(4, 14, c));
       if (p === 1 && s.phase === "intro") island.set({ phase: "welcome" });
-      camera.position.lerp(v.current.a, s.phase === "intro" && p < 0.02 ? 1 : 1 - Math.exp(-dt * 3));
-      if (ctl) { ctl.target.lerp(v.current.b, 1 - Math.exp(-dt * 3)); ctl.enabled = false; ctl.update(); }
+      const snap = s.phase === "intro" && p < 0.02;
+      camera.position.lerp(v.current.a, snap ? 1 : 1 - Math.exp(-dt * 3));
+      // no ctl.update() here: the orbit limits (min/max polar angle) would lift the camera off the water
+      if (ctl) { ctl.target.lerp(v.current.b, snap ? 1 : 1 - Math.exp(-dt * 3)); ctl.enabled = false; camera.lookAt(ctl.target); }
       else camera.lookAt(v.current.b);
       return;
     }

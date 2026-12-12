@@ -297,3 +297,21 @@
 :global(html[data-glass="opaque"]) .segment[aria-checked="true"],
 :global(html[data-glass="opaque"]) .segment[aria-pressed="true"] { color: #1d1c19; }
 :global(html[data-glass="opaque"]) .glass.primary { background-image: none; }
+
+/* =========== Contrast floor (all glass styles) ===========
+   Small cards and controls use the clear glass, which shows the bright island almost as is.
+   Cards that carry text get a dark tint under the frost so labels keep at least 4.5:1. */
+:global(html) .glass:has(> strong, > span, > p) { background-color: rgba(20, 26, 30, 0.4); }
+:global(html[data-glass="frosted"]) .glass:has(> strong, > span, > p) { background-color: rgba(20, 26, 30, 0.42); }
+/* Frosted panes: a dark milk instead of a white one, so white text is not set on white haze */
+:global(html[data-glass="frosted"]) .regular,
+:global(html[data-glass="frosted"].lg-refract) .regular {
+  background: linear-gradient(160deg, rgba(255,255,255,0.1), rgba(22,28,32,0.5));
+}
+:global(html[data-glass="frosted"]) .glass,
+:global(html[data-glass="frosted"].lg-refract) .glass { background-color: rgba(22, 28, 32, 0.3); }
+/* segmented controls: the selected segment reads as a solid pill in every style */
+.segThumb { background: rgba(255,255,255,0.3); }
+:global(html[data-glass="frosted"]) .segThumb { background: rgba(255,255,255,0.26); }
+/* the floating tab bar sits straight on the bright sea: give it the same dark floor as text cards */
+:global(html) .glass.tabbar, :global(html[data-glass]) .glass.tabbar { background-color: rgba(20, 26, 30, 0.34); }

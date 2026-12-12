@@ -5,10 +5,13 @@
 // Display faces are not preloaded: the browser only downloads one when that title is on screen.
 // (next/font needs one const per loader with literal options.)
 import {
-  Geist, Dela_Gothic_One, Cinzel, Racing_Sans_One, Amatic_SC, Rozha_One, Michroma, Unbounded, Big_Shoulders_Stencil,
+  Geist, Bricolage_Grotesque, Dela_Gothic_One, Cinzel, Racing_Sans_One, Amatic_SC, Rozha_One, Michroma, Unbounded, Big_Shoulders_Stencil,
 } from "next/font/google";
 
 export const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
+
+// About page display face: a grotesque with hand-cut quirks, warmer and less generic than the UI type
+const about = Bricolage_Grotesque({ subsets: ["latin"], weight: ["500", "700", "800"], variable: "--ft-about", display: "swap" });
 
 // Torii Clash: heavy, punchy, Japanese poster feel
 const torii = Dela_Gothic_One({ subsets: ["latin"], weight: "400", variable: "--ft-torii", preload: false, display: "swap" });
@@ -27,4 +30,4 @@ const nebula = Unbounded({ subsets: ["latin"], weight: ["500", "700"], variable:
 // Asset vault: stencilled crates in a workshop
 const vault = Big_Shoulders_Stencil({ subsets: ["latin"], weight: "800", variable: "--ft-vault", preload: false, display: "swap" });
 
-export const fontVariables = [geist, torii, sunken, tracks, warli, samudra, stellar, nebula, vault].map((f) => f.variable).join(" ");
+export const fontVariables = [geist, about, torii, sunken, tracks, warli, samudra, stellar, nebula, vault].map((f) => f.variable).join(" ");

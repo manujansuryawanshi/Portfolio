@@ -4,7 +4,7 @@
 //   - Tabs: Island (go to any landmark), Projects, About, CV, Settings, Exit VR.
 //   - Point a controller (or your hand) and pull the trigger / pinch to click. Drag to scroll.
 //   - B or Y on the controller toggles the menu. When it is closed, a small "Menu" pill floats below your view.
-//   - Clicking a glowing marker or a landmark in the world opens that project here.
+//   - Clicking a landmark in the world opens that project here.
 // Content comes from the same files as the website: src/data/projects.ts and src/data/cv.json.
 /* eslint-disable jsx-a11y/alt-text -- uikit <Image> is a WebGL quad, not an <img>; nothing for alt to describe to */
 import { useFrame, useThree } from "@react-three/fiber";
@@ -351,7 +351,7 @@ function AboutView() {
     <>
       <Container flexDirection="row" gap={24} flexShrink={0}>
         <Card width={330} padding={14} gap={12}>
-          <Image src="/media/me/camera.webp" width="100%" height={330} borderRadius={20} objectFit="cover" />
+          <Image src="/media/me/camera-collage.webp" width="100%" height={330} borderRadius={20} objectFit="cover" />
           <Text fontSize={30} fontWeight="bold" color={C.text}>Manujan</Text>
           {stats.map((s) => (
             <Container key={s.label} flexDirection="column" gap={4}>

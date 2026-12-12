@@ -2,14 +2,14 @@
    Every component reads from these; edit here to restyle the whole site. */
 :root {
   /* Apple system colours (dark appearance, which reads best over the bright island) */
-  --tint: #0a84ff;               /* systemBlue: primary actions, selection */
-  --tint-pressed: #0071e3;
+  --tint: #ffc46b;               /* marigold: primary actions, selection (overridden by the theme below) */
+  --tint-pressed: #ffb547;
   --green: #30d158;              /* switch on */
   --red: #ff453a;
   --orange: #ff9f0a;
   --label: #f6f3ee;          /* off-white, like Android 13+ surfaces */
-  --label-2: rgba(235, 235, 245, 0.72);   /* secondaryLabel */
-  --label-3: rgba(235, 235, 245, 0.5);    /* tertiaryLabel */
+  --label-2: rgba(242, 239, 232, 0.86);   /* secondaryLabel: raised from 0.72 so small text holds up over bright scenery */
+  --label-3: rgba(242, 239, 232, 0.66);   /* tertiaryLabel */
   --separator: rgba(255, 255, 255, 0.18);
   --fill: rgba(120, 120, 128, 0.28);      /* control track */
   --fill-2: rgba(120, 120, 128, 0.18);
@@ -20,7 +20,7 @@
 
   /* glass material */
   --lg-clear: rgba(255, 255, 255, 0.08);          /* controls */
-  --lg-regular: rgba(40, 52, 60, 0.30);           /* panes: darker so white text stays legible */
+  --lg-regular: rgba(24, 30, 34, 0.46);           /* panes: dark enough that white text stays legible over the bright island */
   --lg-regular-light: rgba(255, 255, 255, 0.16);
   --lg-blur-clear: 2px;
   --lg-blur-regular: 18px;
@@ -31,7 +31,7 @@
     inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, 0.55),
     inset 0 0 16px rgba(255, 255, 255, 0.12);
   --lg-shadow: 0 10px 34px rgba(0, 20, 30, 0.22), 0 1px 3px rgba(0, 20, 30, 0.16);
-  --lg-text-shadow: 0 1px 6px rgba(0, 20, 30, 0.35);
+  --lg-text-shadow: 0 1px 2px rgba(0, 10, 16, 0.45), 0 1px 8px rgba(0, 10, 16, 0.4);
 
   /* concentric corner radii: inner = outer - padding */
   --r-pane: 34px;
@@ -81,10 +81,11 @@
 
 /* =========== pastel colour themes (Settings > Colour theme) ===========
    --tint is the accent fill, --tint-ink the text that sits on it. */
-:root, html[data-theme="seaglass"] { --tint: #a6e8cf; --tint-ink: #0f3a2c; --tint-pressed: #8fdcbf; --tint-glow: rgba(166, 232, 207, 0.45); }
+html[data-theme="seaglass"] { --tint: #a6e8cf; --tint-ink: #0f3a2c; --tint-pressed: #8fdcbf; --tint-glow: rgba(166, 232, 207, 0.45); }
 html[data-theme="lavender"] { --tint: #cdbdff; --tint-ink: #2a1d55; --tint-pressed: #bba7ff; --tint-glow: rgba(205, 189, 255, 0.45); }
 html[data-theme="peach"]    { --tint: #ffcbb0; --tint-ink: #4a2410; --tint-pressed: #ffb995; --tint-glow: rgba(255, 203, 176, 0.45); }
 html[data-theme="butter"]   { --tint: #f5e3a3; --tint-ink: #3d3208; --tint-pressed: #efd785; --tint-glow: rgba(245, 227, 163, 0.45); }
 html[data-theme="rose"]     { --tint: #f6bccb; --tint-ink: #4a1626; --tint-pressed: #f2a6b9; --tint-glow: rgba(246, 188, 203, 0.45); }
-html[data-theme="sky"]      { --tint: #b8dcff; --tint-ink: #0f2e4a; --tint-pressed: #9fcfff; --tint-glow: rgba(184, 220, 255, 0.45); }
+/* marigold (default): the lanterns and festival garlands of the island, warm against the teal sea */
+:root, html[data-theme="marigold"] { --tint: #ffc46b; --tint-ink: #3a2203; --tint-pressed: #ffb547; --tint-glow: rgba(255, 196, 107, 0.45); }
 :root { --green: var(--tint); }

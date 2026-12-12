@@ -13,7 +13,7 @@ export const TOTAL_DISCOVERABLE = discoverables.length;
 export type Phase = "loading" | "intro" | "welcome" | "hub" | "focus" | "drive";
 export type Overlay = null | "profile" | "grid" | "vr" | "settings" | "contact";
 export type GlassStyle = "liquid" | "frosted" | "opaque";
-export type ColorTheme = "seaglass" | "lavender" | "peach" | "butter" | "rose" | "sky";
+export type ColorTheme = "seaglass" | "lavender" | "peach" | "butter" | "rose" | "marigold";
 export type Quality = "low" | "medium" | "high";
 export type TimeOfDay = "live" | "day" | "sunset" | "night";
 export type Look = "painted" | "toon" | "classic";
@@ -36,7 +36,7 @@ export type Settings = {
 export const defaultSettings: Settings = {
   quality: "high", dof: true, dofStrength: 0, bloom: true,
   volume: 0.6, ambience: true, effects: true, timeOfDay: "live", motion: "full",
-  glass: "liquid", theme: "seaglass", look: "painted",
+  glass: "liquid", theme: "marigold", look: "painted",
 };
 
 export type IslandState = {
@@ -109,7 +109,12 @@ export const island = {
     } catch {}
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) island.set({ settings: { ...defaultSettings, ...JSON.parse(raw) } });
+      if (raw) {
+        const saved = { ...defaultSettings, ...JSON.parse(raw) } as Settings;
+        // the old blue "sky" theme was retired: move anyone who picked it to the default
+        if (!["seaglass", "lavender", "peach", "butter", "rose", "marigold"].includes(saved.theme)) saved.theme = defaultSettings.theme;
+        island.set({ settings: saved });
+      }
     } catch {}
     applyVisualSettings();
   },

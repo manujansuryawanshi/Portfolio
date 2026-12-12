@@ -10,7 +10,7 @@ import { Tooltip, ProjectPane, ProfileCard, ProjectGrid, LoadingPill, WelcomePan
 import k from "./kit.module.css";
 
 const swatches = [
-  ["--tint", "#0a84ff"], ["--green", "#30d158"], ["--orange", "#ff9f0a"], ["--red", "#ff453a"],
+  ["--tint", "#ffc46b"], ["--green", "#30d158"], ["--orange", "#ff9f0a"], ["--red", "#ff453a"],
   ["--sea", "#2ec4c9"], ["--sand", "#f2d7a6"], ["--ink", "#10323a"],
 ];
 
